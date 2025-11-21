@@ -373,6 +373,136 @@ cohere.embed-multilingual-light-v3.0 | Versão menor e mais rápida do modelo 
 
 - O OCI Generative AI Service oferece uma variedade de modelos da Cohere, otimizados para inglês e multilíngue, permitindo que você adicione conhecimento específico às suas aplicações de IA Generativa de forma eficiente.
 
+# Engenharia de Prompts para Modelos de Linguagem
+
+## 1. Conceitos Fundamentais: Prompt e Engenharia de Prompts
+
+- Prompt: É a entrada de texto ou instrução inicial fornecida a um Modelo de Linguagem Grande (LLM). É como o usuário se comunica e interage com o modelo.
+
+- Engenharia de Prompts: É o processo de refinar iterativamente um prompt com o objetivo de elicitar um estilo ou tipo específico de resposta do LLM. É uma arte e uma ciência de se comunicar efetivamente com a IA.
+
+2. A Evolução dos LLMs: De Completadores a Seguidores de Instruções
+
+Os LLMs fundamentais são, em sua essência, preditores da próxima palavra. Eles são treinados para prever a sequência mais provável de tokens com base no texto anterior.
+
+- Exemplo: Dado o prompt "Há quatro anos e sete meses, nossos...", um LLM de completamento provavelmente continuaria com "...antepassados trouxeram à luz uma nova nação...", completando o famoso discurso de Lincoln.
+
+No entanto, essa natureza de "completador de texto" é limitada. Para que um LLM execute uma tarefa (como responder uma pergunta), o usuário teria que formular a entrada de modo que a "continuação natural" fosse a resposta desejada, o que é impraticável.
+
+A solução para isso foi o Ajuste Fino (Fine-Tuning) com Alinhamento.
+
+- Alinhamento por RLHF: Modelos modernos, como o Llama 2-Chat, passam por um processo avançado de treinamento chamado Aprendizado por Reforço com Feedback Humano (RLHF).
+
+- Como funciona:
+
+   - Anotadores humanos escrevem prompts e avaliam as saídas do modelo.
+
+   - Esse feedback é usado para treinar um modelo de recompensa que aprende as preferências humanas.
+
+   - O modelo principal é então refinado (com RLHF) para alinhar seu comportamento com essas preferências, tornando-o melhor em seguir instruções escritas de forma segura e útil.
+
+Conclusão: Os LLMs atuais que usamos (especialmente os otimizados para chat) são modelos instruídos, graças a técnicas como o RLHF. Eles foram especificamente ajustados para entender e executar comandos.
+
+## 3. Estratégias Básicas de Engenharia de Prompts
+
+### A. Aprendizado em Contexto (In-Context Learning) e Prompting Few-Shot
+
+Esta é uma das estratégias mais poderosas e não envolve alterar os parâmetros do modelo. Consiste em condicionar o LLM fornecendo demonstrações da tarefa que ele deve realizar diretamente no prompt.
+
+- K-Shot Prompting: Significa incluir K exemplos da tarefa no prompt. K pode ser 1, 2, 3, etc.
+
+- Zero-Shot Prompting: Quando você dá apenas a descrição da tarefa, sem nenhum exemplo.
+
+**Exemplo de *3-Shot Prompting* para Tradução:**
+
+```text
+
+// ISSO É O PROMPT COMPLETO ENVIADO AO MODELO
+Traduza Inglês para Francês:
+sea otter => loutre de mer
+peppermint => menthe poivrée
+plush girafe => girafe peluche
+cheese => 
+
+```
+O modelo, ao ver os três exemplos, entende o padrão e completa a tradução de "cheese" para "fromage".
+
+Eficácia: É amplamente aceito que o few-shot prompting (com exemplos) geralmente produz resultados superiores ao zero-shot prompting (sem exemplos).
+
+### B. A Importância Crucial do Formato do Prompt
+Modelos como o Llama 2 foram treinados com um formato de prompt específico. Ignorar esse formato pode levar a resultados inferiores ou inesperados.
+
+**Exemplo do Formato Llama 2 para Diálogo:**
+
+```text
+<s>
+[INST]
+<<SYS>>
+{Seu Prompt de Sistema Aqui}
+<</SYS>>
+
+{Mensagem do Usuário Aqui}
+[/INST]
+```
+- Tags Específicas: O modelo espera tags como <s>, [INST], <<SYS>> para delimitar instruções do sistema e mensagens do usuário.
+
+- Prompt de Sistema: A seção <<SYS>> é usada para guiar o comportamento do modelo (ex.: "Você é um assistente útil e seguro. Seja conciso em suas respostas."). Alterar esse contexto influencia diretamente a saída.
+
+**Conclusão:** Para obter os melhores resultados, é essencial seguir estritamente o formato de prompt documentado para o modelo que você está usando.
+
+## 4. Estratégias Avançadas de Prompting
+
+### A. Prompting de Cadeia de Pensamento (Chain-of-Thought)
+
+Esta técnica é usada para tarefas complexas que exigem raciocínio. A ideia é instruir o modelo a decompor o problema em etapas menores, mostrando o "passo a passo" do raciocínio.
+
+- Como funciona: O prompt inclui exemplos onde a resposta mostra os passos intermediários de cálculo ou lógica, não apenas a resposta final.
+
+- Exemplo (Problema de Lógica):
+
+   - Pergunta: "Uma fazenda tem 15 ovelhas e 8 cabras. Todas as ovelhas menos 5 fugiram. Quantos animais sobraram?"
+
+   - Resposta do Modelo (com Chain-of-Thought):
+
+       - *"Calcule quantas ovelhas fugiram: 15 ovelhas totais - 5 que não fugiram = 10 ovelhas que fugiram."*
+
+       - *"Calcule quantas ovelhas sobraram: 15 - 10 = 5 ovelhas."*
+
+       - *"Some as ovelhas restantes com as cabras: 5 ovelhas + 8 cabras = 13 animais."*
+
+       - Resposta Final: "13"
+
+Esta abordagem permite que o modelo resolva problemas multi-etapas com muito mais precisão.
+
+### B. Cadeia de Pensamento Zero-Shot (Zero-Shot Chain-of-Thought)
+
+Uma variação da técnica anterior que não requer exemplos no prompt.
+
+- Como funciona: Basta anexar uma frase como "Vamos pensar passo a passo" ou "Vamos resolver isso gradualmente" ao final da pergunta.
+
+- Exemplo:
+
+   - Pergunta: "Se uma pizza é dividida em 8 pedaços e João comeu 3, qual fração da pizza resta? Vamos pensar passo a passo."
+
+   - O modelo, guiado por essa instrução, provavelmente quebrará o problema sozinho: *"João comeu 3/8. A pizza inteira é 8/8. Portanto, restam 8/8 - 3/8 = 5/8."*
+
+É uma estratégia simples e surpreendentemente eficaz para induzir o raciocínio lógico sem a necessidade de exemplos prévios.
+
+## Resumo das Estratégias
+
+Estratégia | Descrição | Melhor Para
+-- | -- | --
+Zero-Shot | Apenas a instrução, sem exemplos. | Tarefas simples e diretas.
+Few-Shot | A instrução + alguns exemplos. | Ensinar padrões ou formatos específicos de resposta.
+Formato de Prompt | Seguir a estrutura exata que o modelo espera. | Garantir o desempenho ideal, especialmente em modelos como Llama 2.
+Cadeia de Pensamento | Incluir ou solicitar etapas de raciocínio. | Problemas complexos de matemática, lógica ou planejamento.
+
+
+
+
+
+
+
 
 
 
