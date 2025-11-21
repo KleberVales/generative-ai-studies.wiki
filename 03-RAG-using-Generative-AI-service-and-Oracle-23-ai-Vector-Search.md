@@ -199,6 +199,44 @@ Considerações Chave para uma Boa Fragmentação:
 
 - Resultado: O objetivo é criar chunks que, dentro do tamanho desejado, sejam unidades de significado ricas e autocontidas.
 
+## 3. Exemplo de Código (Ilustrativo)
+Abaixo está um exemplo simplificado de como essas etapas são implementadas em código, por exemplo, usando LangChain para um documento PDF:
+
+python
+```py
+
+# 1. CARREGAMENTO: Usar uma classe para ler o PDF
+from langchain.document_loaders import PyPDFLoader
+
+loader = PyPDFLoader("caminho/para/seu/documento.pdf")
+text = loader.load()  # Extrai o texto de todas as páginas
+
+# 2. FRAGMENTAÇÃO: Configurar e usar o divisor de texto
+from langchain.text_splitter import RecursiveCharacterTextSplitter
+
+# Configura o divisor com tamanho e sobreposição definidos
+text_splitter = RecursiveCharacterTextSplitter(
+    chunk_size=1000,   # Tamanho aproximado de cada chunk em caracteres
+    chunk_overlap=200   # Número de caracteres de sobreposição entre chunks
+)
+
+# Divide o texto carregado em chunks
+chunks = text_splitter.split_text(text)
+
+```
+
+**Explicação do Código:**
+
+- PyPDFLoader: Classe especializada para carregar e extrair texto de arquivos PDF.
+
+- RecursiveCharacterTextSplitter: Um divisor de texto comum que segue a hierarquia de separadores (ex.: "\n\n" para parágrafos, depois "\n", depois " ") para criar os chunks.
+
+- chunk_size=1000: Define o tamanho alvo para cada fragmento.
+
+- chunk_overlap=200: Garante uma sobreposição de 200 caracteres entre chunks consecutivos para preservar o contexto.
+
+
+
 
 
 
