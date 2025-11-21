@@ -121,13 +121,140 @@ Para hospedar as cargas de trabalho de fine-tuning e inferência, o serviço ofe
 - Vantagem de Segurança: As GPUs alocadas para as tarefas de um cliente são isoladas das de outros clientes, proporcionando um ambiente seguro.
 
 
+# Modelos de Chat no OCI Generative AI Service
 
+## 1. Conceito Fundamental: Tokens
 
+Os Modelos de Linguagem Grande (LLMs) não entendem palavras diretamente, mas sim tokens.
 
+- O que é um token? Pode ser parte de uma palavra, uma palavra completa ou um símbolo de pontuação.
 
+   - Exemplo: "apple" = 1 token.
 
+   - Exemplo: "friendship" = 2 tokens ("friend" + "ship").
 
+- Densidade de Tokens:
 
+   - Texto simples: ~1 token por palavra, em média.
 
+   - Texto complexo (com palavras incomuns): ~2-3 tokens por palavra, em média.
 
+**Exemplo de Tokenização:**
+
+Frase: "Many words map to one token, but some don't: indivisible."
+
+- Número de palavras: 10
+
+- Número de tokens: 15 (incluindo pontuações e a divisão de "indivisible" em "endive" e "Isabel").
+
+## 2. Modelos de Chat Disponíveis
+
+O serviço oferece três famílias principais de modelos:
+
+### A. Command R+ (Cohere)
+
+- Descrição: Modelo conversacional de alto desempenho para seguir instruções.
+
+- Capacidades:
+
+   - Prompt do usuário: até 128.000 tokens.
+
+   - Resposta: até 4.000 tokens por execução.
+
+- Casos de Uso: Perguntas e Respostas (Q&A), recuperação de informação, análise de sentimento, chat.
+
+### B. Command R (Cohere)
+
+- Descrição: Versão menor e mais rápida do Command R+, quase tão capaz.
+
+- Capacidades:
+
+   - Prompt do usuário: até 16.000 tokens.
+
+   - Resposta: até 4.000 tokens por execução.
+
+- Casos de Uso: Ideal quando velocidade e custo são fatores críticos.
+
+### C. Llama 3.1 (Meta)
+
+- Descrição: Família de modelos da Meta, disponível em dois tamanhos.
+
+- Capacidades (para ambos os tamanhos):
+
+   - Prompt do usuário e Resposta: até 128.000 tokens por execução.
+
+- Modelos:
+
+   - Llama 3.1 405B: Modelo de 405 bilhões de parâmetros, o maior publicamente disponível no mercado. Adequado para aplicações empresariais complexas.
+
+   - Llama 3.1 70B: Modelo de 70 bilhões de parâmetros.
+
+## 3. Parâmetros para Controlar a Saída do Modelo
+
+Você pode ajustar vários parâmetros para obter o comportamento desejado na geração de texto.
+
+### A. Máximo de Tokens de Saída
+
+- O que faz: Define o número máximo de tokens que o modelo pode gerar em uma única resposta.
+
+### B. Substituição do Preâmbulo (Preamble Override)
+
+- O que é o Preâmbulo: Uma mensagem de contexto inicial que define o comportamento e estilo geral do modelo durante o chat.
+
+- Substituição: Permite personalizar esse comportamento.
+
+- Exemplo Prático:
+
+   - Preâmbulo Padrão: "Você é um assistente útil." → Resposta: "Claro, posso ajudá-lo com isso..."
+
+   - Preâmbulo Substituído: "Responda como um pirata." → Resposta: "Arrr, claro, meus amáveis marinheros!"
+
+### C. Temperatura (Temperature)
+
+- O que faz: Controla a aleatoriedade da saída.
+
+- Como funciona:
+
+   - Temperatura Baixa (próxima de 0): A saída é mais determinística e previsível. O modelo escolhe quase sempre o token mais provável.
+
+      - Ex: "O céu é [azul]" (probabilidade de 95%).
+
+   - Temperatura Alta (ex: 1 ou mais): A distribuição de probabilidades é "achatada". A saída torna-se mais criativa e imprevisível, pois tokens menos prováveis têm mais chance de serem escolhidos.
+
+      - Ex: "O céu é [o limite]" ou "O céu é [vermelho ao anoitecer]".
+
+### D. Top K
+
+- O que faz: Instrui o modelo a escolher o próximo token apenas entre os K tokens mais prováveis.
+
+- Exemplo: Para a frase "O nome daquele país é [ ]" e K=3, o modelo só considerará os 3 tokens principais (ex: "Estados", "Países", "República") e ignorará todos os outros.
+
+### E. Top P (Amostragem de Núcleo)
+
+- O que faz: Seleciona o próximo token a partir de um conjunto de tokens cujas probabilidades somadas não ultrapassam P (um valor entre 0 e 1).
+
+- Exemplo: Com P=0.15, o modelo somará as probabilidades dos tokens mais prováveis até que a soma atinja 15%. Ele escolherá o próximo token apenas desse grupo. Se P=0.75, os 25% dos tokens menos prováveis são excluídos.
+
+- Uso: Pode ser usado em conjunto com o Top K para um controle mais refinado.
+
+### F. Penalidades de Frequência e Presença
+
+Estes parâmetros ajudam a reduzir repetições no texto gerado.
+
+- Penalidade de Frequência: Aplica uma penalidade a tokens que já apareceram no texto, escalonando com o número de vezes que o token apareceu. Um token que apareceu 10 vezes é mais penalizado do que um que apareceu 1 vez.
+
+- Penalidade de Presença: Aplica uma penalidade a qualquer token que já tenha aparecido pelo menos uma vez, independentemente da frequência.
+
+- Objetivo: Tornar a saída mais natural e diversa, evitando que o modelo fique "preso" repetindo as mesmas palavras ou frases.
+
+## Resumo dos Parâmetros de Geração
+
+Parâmetro | Função Principal | Efeito na Saída
+-- | -- | --
+Máximo de Tokens | Controla o tamanho da resposta. | Respostas mais curtas ou longas.
+Preâmbulo | Define o comportamento e tom do modelo. | Estilo personalizado (ex: formal, descontraído, temático).
+Temperatura | Controla a aleatoriedade. | Previsível (baixa) vs. Criativa (alta).
+Top K | Restringe a escolha aos K tokens mais prováveis. | Foca em opções comuns; reduz surpresas.
+Top P | Restringe a escolha a um grupo por probabilidade acumulada. | Equilíbrio entre coerência e diversidade.
+Penalidades | Penaliza tokens repetidos. | Texto mais natural e menos repetitivo.
 
