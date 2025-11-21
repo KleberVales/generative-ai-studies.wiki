@@ -146,6 +146,116 @@ Esses modelos são tradicionalmente usados para tarefas como tradução automát
 
 - Geração Iterativa: O decodificador começa a gerar os tokens do texto-alvo (ex.: em português), um por vez. Cada token gerado é realimentado no decodificador, junto com a informação do codificador, para gerar o próximo token, até que a tradução esteja completa.
 
+# Prompting e Prompt Engineering
+
+### Introdução e Foco nos Decodificadores
+
+Nas lições anteriores, exploramos as arquiteturas de LLMs. A partir de agora, o foco será nos modelos de apenas decodificação (decoder-only), que são os mais populares quando se fala em LLMs. É importante notar que a maior parte do conteúdo também se aplica a modelos codificador-decodificador.
+
+Nesta lição, abordaremos a primeira das duas principais maneiras de influenciar a distribuição de probabilidades de um modelo: o Prompting (ou "Instrução por Prompt").
+
+## 1. O que é Prompting?
+
+O prompting é a maneira mais simples de alterar a distribuição de probabilidades sobre o vocabulário de um modelo. Embora seja um termo com vários significados, em sua essência, prompting se refere à alteração do conteúdo ou da estrutura da entrada de texto que é fornecida ao modelo.
+
+Uma mudança mínima no texto de entrada—como adicionar uma única palavra—pode causar uma mudança significativa e imprevisível na distribuição de probabilidades de saída.
+
+**Exemplo Prático: A Palavra "Pequeno"**
+
+Retomando nosso exemplo:
+
+"Escrevi para o zoológico para me enviarem um animal. Eles me enviaram um ____"
+
+Se adicionarmos a palavra "pequeno" antes do espaço em branco, a distribuição de probabilidades se altera drasticamente:
+
+- A probabilidade de palavras como "cachorro" ou "gato" aumenta.
+
+- A probabilidade de palavras como "leão" ou "tigre" diminui.
+
+### Por que isso funciona? A Base do Pré-Treinamento
+
+Modelos decodificadores de grande escala passam por uma fase chamada Pré-treinamento. Nela, o modelo é alimentado com uma quantidade massiva e variada de texto e aprende a prever a próxima palavra em uma sequência.
+
+Dessa forma, o modelo internaliza padrões estatísticos da linguagem. Ele "aprende" que bigramas como "cachorro pequeno" e "gato pequeno" são muito mais frequentes nos textos do que "leão pequeno" ou "tigre pequeno", ajustando suas probabilidades de acordo.
+
+## 2. Engenharia de Prompts (Prompt Engineering)
+
+A Engenharia de Prompts é a prática de refinar iterativamente a entrada do modelo para induzir uma distribuição de probabilidades que produza os resultados desejados para uma tarefa específica.
+
+**Características e Desafios:**
+
+- Pode ser desafiadora e contra-intuitiva: Pequenas alterações (como um espaço ou uma reformulação) podem ter efeitos grandes e imprevisíveis.
+
+- O foco está no texto gerado: Na prática, os engenheiros de prompt avaliam a qualidade do texto final gerado pelo modelo, e não a distribuição de probabilidades em si.
+
+- Pode ser muito valiosa: Para uma tarefa e um modelo específicos, encontrar o prompt certo pode ser extremamente benéfico, com diversas estratégias bem-sucedidas documentadas na academia e na indústria.
+
+## 3. Estratégias de Prompting Avançadas
+
+### A. Aprendizado em Contexto (In-Context Learning) e K-Shot Prompting
+
+O "Aprendizado em Contexto" não envolve o aprendizado tradicional (não altera os parâmetros do modelo). Em vez disso, consiste em construir um prompt que inclua demonstrações da tarefa que o modelo deve realizar.
+
+- **K-Shot Prompting:** Significa incluir k exemplos da tarefa no prompt.
+
+- **Zero-Shot Prompting:** Quando nenhum exemplo é fornecido, apenas a descrição da tarefa.
+
+**Exemplo (do artigo GPT-3):** Um prompt de 3-shot para tradução Inglês-Francês.
+
+```text
+
+// ISSO É O PROMPT ENVIADO AO MODELO
+sea otter => loutre de mer
+peppermint => menthe poivrée
+plush girafe => girafe peluche
+cheese => 
+
+```
+
+O modelo, ao ver os exemplos, entende o padrão e completa com a tradução de "cheese".
+
+Observação sobre Terminologia: A palavra "prompt" pode ser usada de forma sobrecarregada. Às vezes, refere-se a toda a entrada, outras vezes apenas à parte final (o "queijo" no exemplo acima) que o modelo deve completar.
+
+### B. Prompting de Cadeia de Pensamento (Chain-of-Thought)
+
+Proposta em 2022, essa técnica instrui o modelo a decompor um problema complexo em etapas menores, como um humano faria.
+
+- Funcionamento: Para resolver um problema de lógica ou matemática, o prompt pede ao modelo que "mostre seu raciocínio". Ele então gera as etapas intermediárias (extrair fatos, formar equações) antes de dar a resposta final.
+
+- Por que funciona? Duas hipóteses:
+
+   - O modelo viu exemplos similares em seus dados de pré-treinamento.
+
+   - Quebrar um problema grande em subproblemas menores torna cada passo mais gerenciável para o modelo, imitando um processo de raciocínio.
+
+### C. Prompting do Menor para o Maior (Least-to-Most)
+
+Uma evolução da ideia de decomposição. Aqui, o modelo é instruído a resolver primeiro problemas mais simples e usar essas soluções para atacar problemas progressivamente mais complexos.
+
+**Exemplo (Concatenar a última letra de palavras):**
+
+- Problema: pensar | máquina | aprendizado -> Saída: ?
+
+- Abordagem:
+
+   - Primeiro, resolver para pensar | máquina -> ar (últimas letras).
+
+   - Depois, usar a solução (ar) e concatenar com a última letra de aprendizado (o) -> aro.
+
+Essa abordagem mostrou ser mais eficaz do que a Chain-of-Thought para tarefas que envolvem complexidade crescente.
+
+### D. Prompting de Primeiros Princípios
+
+Desenvolvido pela DeepMind, esta técnica pede ao modelo que, ao enfrentar uma questão complexa de física ou química, primeiro enumere explicitamente os conceitos e equações fundamentais (primeiros princípios) necessários para a solução. Isso aumenta significativamente a taxa de sucesso do modelo.
+
+
+
+
+
+
+
+
+
 
 
 
