@@ -835,6 +835,99 @@ Dimensione com a Tabela: Use a tabela de dimensionamento para calcular quantas u
 
 Entenda o Modelo de Custo: O custo é baseado em horas-unidade. A hospedagem tem um compromisso mínimo de um mês, enquanto o fine-tuning é cobrado pelo tempo de execução real (com mínimo de 1 hora).
 
+# Configuração de Fine-Tuning em IA Generativa
+
+1. Métodos de Treinamento: T-Few e LoRA
+O serviço oferece dois métodos de Ajuste Fino Eficiente de Parâmetros (PEFT), que permitem adaptar um modelo sem reconstruí-lo completamente.
+
+Objetivo do PEFT: Fazer pequenos ajustes em um modelo complexo para uma nova tarefa, sem alterar todos os seus parâmetros.
+
+Analogia: Pense em um modelo de deep learning como uma máquina complexa com muitas peças.
+
+Método | Analogia | Funcionamento Técnico
+-- | -- | --
+T-Few | Adicionar "peças auxiliares" à máquina. | Insere novas camadas no modelo para ajustar seu comportamento, modificando apenas uma fração mínima dos pesos (~0,01%).
+LoRA (Low Rank Adaptation) | Acoplar "engrenagens especiais" à máquina. | Adiciona e treina matrizes de baixo posto nos mecanismos de atenção do modelo, deixando os pesos originais congelados.
+
+Ambos os métodos permitem que a "máquina" (o modelo) execute uma nova tarefa sem precisar de uma reengenharia completa, sendo eficientes em custo e tempo.
+
+2. Hiperparâmetros de Fine-Tuning e Suas Funções
+Os hiperparâmetros controlam o processo de treinamento. Continuando com a analogia da máquina:
+
+
+Hiperparâmetro | Analogia ("A Máquina") | Definição Técnica
+-- | -- | --
+Épocas de Treinamento (Total Training Epochs) | Quantas vezes a máquina estuda o manual de instruções. | Número de vezes que o modelo processa todo o conjunto de dados de treinamento.
+Tamanho do Lote (Training Batch Size) | Quantas páginas do manual a máquina estuda de uma vez. | Número de amostras de treinamento processadas antes de o modelo atualizar seus pesos.
+Taxa de Aprendizado (Learning Rate) | Quão rapidamente a máquina ajusta suas configurações com base no que aprendeu. | O tamanho do passo a cada atualização. Controla a velocidade da convergência.
+Limite de Parada Antecipada (Early Stopping Threshold) | O padrão mínimo de melhoria que a máquina deve atingir para continuar estudando. | Uma métrica (ex.: perda) que, se não for melhorada, pode interromper o treinamento.
+Paciência da Parada Antecipada (Early Stopping Patience) | Por quanto tempo a máquina espera sem ver melhorias antes de desistir. | Número de épocas sem melhoria antes de interromper o treinamento.
+Intervalo de Log de Métricas (Log Model Metrics Interval) | Com que frequência a máquina verifica e anota seu progresso. | A cada quantos passos (steps) as métricas de avaliação são calculadas e registradas.
+
+Nota: Os intervalos válidos e valores padrão podem mudar. Sempre consulte a documentação mais recente para configurar seu treinamento.
+
+3. Avaliando os Resultados do Fine-Tuning
+Após o treinamento, é crucial medir se o modelo personalizado tem um bom desempenho. Duas métricas principais são usadas:
+
+A. Acurácia (Accuracy)
+O que mede: A porcentagem de tokens gerados pelo modelo que correspondem exatamente aos tokens da resposta correta anotada (ground truth).
+
+Limitação: É uma métrica rígida. Mesmo que a saída do modelo tenha o mesmo significado, se usar sinônimos ou palavras diferentes, a acurácia será baixa.
+
+Exemplo de Cálculo:
+
+Resposta Correta (Anotada): "O gato sentou no tapete."
+
+Resposta do Modelo: "O gato dormiu no carpete."
+
+Análise:
+
+Tokens Corretos: "O", "gato", "no", "o" → 4 corretos.
+
+Tokens Incorretos: "dormiu" (deveria ser "sentou"), "carpete" (deveria ser "tapete") → 2 incorretos.
+
+Acurácia: 4 acertos / 6 tokens totais = 67%.
+
+B. Perda (Loss)
+O que mede: Quão "erradas" as previsões do modelo são. É calculada pela diferença entre a distribuição de probabilidade gerada pelo modelo e a saída ideal.
+
+Vantagem: É a métrica preferida para IA Generativa, pois captura nuances de significado e contexto, não apenas correspondência exata de palavras.
+
+Exemplos Comparativos:
+
+Baixa Perda (Bom):
+
+Resposta Correta: "O gato sentou no tapete."
+
+Resposta do Modelo: "O gato dormiu no carpete."
+
+Interpretação: Embora as palavras não sejam idênticas, o contexto e significado são muito similares (um gato realizando uma ação de repouso em um revestimento de piso). A perda é relativamente baixa.
+
+Alta Perda (Ruim):
+
+Resposta Correta: "O gato sentou no tapete."
+
+Resposta do Modelo: "O avião voou à meia-noite."
+
+Interpretação: A saída é completamente irrelevante e sem relação com a resposta correta. A perda é muito alta.
+
+Escala da Perda:
+
+Perda = 0: Saída perfeita (praticamente impossível).
+
+Perda Alta: Saídas aleatórias ou muito incorretas.
+
+Tendência Ideal: A perda deve diminuir durante o treinamento, indicando que o modelo está aprendendo.
+
+Resumo das Métricas de Avaliação
+
+Métrica | Mede... | Ideal para... | Limitação
+-- | -- | -- | --
+Acurácia | Correspondência exata de palavras. | Tarefas com uma única resposta correta e bem definida. | Punitiva com sinônimos e reformulações, mesmo que semanticamente corretas.
+Perda (Loss) | A distância semântica/probabilística entre a previsão e o ideal. | Avaliar modelos generativos onde a criatividade e variação são aceitáveis. | Mais complexa de interpretar diretamente.
+
+
+
 
 
 
