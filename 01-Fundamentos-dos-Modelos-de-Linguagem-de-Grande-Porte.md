@@ -377,6 +377,133 @@ Geração de Texto (Inferência) | Pequeno (ex.: 7B parâmetros) | Baixo. Reali
 Observação: Um estudo interessante, chamado "Cramming", explora até onde é possível treinar um modelo competitivo usando apenas uma GPU por 24 horas, mostrando que há espaço para otimizações.
 
 
+# Decodificação - Gerando Texto a Partir das Probabilidades
+
+### Introdução: Da Distribuição ao Texto
+
+Até agora, vimos como os LLMs calculam uma distribuição de probabilidades sobre seu vocabulário. A questão central desta lição é: como transformamos essa distribuição em uma palavra ou sequência de palavras? Este processo é chamado de Decodificação.
+
+Um princípio fundamental é que a geração de texto acontece uma palavra por vez, de forma iterativa:
+
+- Fornecemos um texto de entrada ao modelo.
+
+- O modelo produz uma distribuição de probabilidades para a próxima palavra.
+
+- Selecionamos uma palavra com base nessa distribuição.
+
+- Essa palavra é anexada à entrada original.
+
+- A nova sequência, mais longa, é realimentada no modelo, e o processo se repete.
+
+O modelo não gera frases ou documentos completos de uma só vez. Tudo acontece passo a passo, token por token. Um token especial, EOS (End of Sentence/Sequence), sinaliza quando a geração deve ser encerrada.
+
+## 1. Estratégias de Decodificação
+
+Existem várias maneiras de escolher a próxima palavra a ser emitida. A escolha da estratégia tem um impacto direto na qualidade e no estilo do texto gerado.
+
+### A. Decodificação Gulosa (Greedy Decoding)
+
+- Conceito: A estratégia mais simples, onde selecionamos sempre a palavra com a maior probabilidade a cada passo.
+
+- Exemplo:
+
+   - Entrada: "Escrevi para o zoológico para me enviarem um animal. Eles me enviaram um ____"
+
+   - Distribuição: cachorro (45%), gato (30%), ...
+
+   - Escolha: "cachorro"
+
+   - Nova Entrada: "... Eles me enviaram um cachorro"
+
+   - O modelo então gera um token EOS, finalizando a frase.
+
+- Características:
+
+   - É determinística: a mesma entrada sempre produz a mesma saída.
+
+   - Tendencia a produzir texto seguro, comum e previsível.
+
+   - Pode levar a frases repetitivas e ignorar escolhas criativas, porém menos prováveis.
+
+### B. Decodificação por Amostragem (Sampling)
+
+- Conceito: Em vez de escolher a palavra mais provável, amostramos uma palavra aleatoriamente da distribuição de probabilidades. Palavras com maior probabilidade têm mais chance de serem escolhidas, mas não são garantidas.
+
+- Exemplo:
+
+   - Entrada: "... Eles me enviaram um ____"
+
+   - Distribuição: cachorro (30%), gato (25%), pequeno (20%), ...
+
+   - Escolha Amostrada: "pequeno"
+
+   - Nova Entrada: "... Eles me enviaram um pequeno"
+
+   - O modelo revisa suas probabilidades (ex.: "elefante" perde probabilidade, "panda" ganha).
+
+   - Próxima Escolha Amostrada: "vermelho"
+
+   - Entrada Final: "... Eles me enviaram um pequeno vermelho"
+
+   - O modelo, então, gera "panda" (animal "panda-vermelho") e depois EOS.
+
+- Características:
+
+   - É não-determinística: a mesma entrada pode produzir saídas diferentes.
+
+   - Permite mais criatividade e variedade no texto gerado.
+
+## 2. O Parâmetro de Temperatura (Temperature)
+
+Ao usar estratégias de amostragem, o parâmetro Temperatura é crucial para controlar o grau de aleatoriedade.
+
+- Temperatura Baixa:
+
+   - "Afiada" ou "acentua" a distribuição de probabilidades.
+
+   - As palavras já mais prováveis ficam ainda mais prováveis.
+
+   - Resultado: O comportamento se aproxima da decodificação gulosa. O texto fica mais conservador, factual e previsível. Ideal para tarefas como perguntas e respostas.
+
+- Temperatura Alta:
+
+   - "Aplaina" ou "suaviza" a distribuição de probabilidades.
+
+   - As probabilidades ficam mais próximas umas das outras.
+
+   - Resultado: Aumenta a chance de palavras raras e inesperadas serem amostradas. O texto fica mais criativo, diverso e imprevisível. Ideal para gerar histórias, poemas e ideias originais.
+
+Observação Importante: A temperatura não altera a ordem das palavras em relação à sua probabilidade. A palavra mais provável sempre será a mais provável, independente da temperatura. Ela apenas controla o "risco" que estamos dispostos a correr ao amostrar palavras menos prováveis.
+
+## 3. Outros Métodos de Decodificação Comuns
+
+Além dos métodos já citados, existem outras técnicas avançadas:
+
+- Amostragem de Núcleo (Nucleus Sampling ou Top-p):
+
+   - Define um limite p (ex.: 0,9) e amostra apenas do menor conjunto de palavras cujas probabilidades somadas atingem esse valor.
+
+   - Evita amostrar palavras muito improváveis da "cauda" da distribuição, gerando texto diverso, mas sem arriscar demais.
+
+- Busca em Feixe (Beam Search):
+
+   - Estratégia que mantém um "feixe" de k sequências candidatas mais promissoras a cada passo.
+
+   - É não-gulosa, pois considera múltiplas possibilidades simultaneamente.
+
+   - Geralmente encontra sequências com uma probabilidade conjunta maior do que a decodificação gulosa, resultando em textos mais coerentes e fluídos em tarefas como tradução.
+
+## Resumo e Aplicações Práticas
+
+A escolha da estratégia de decodificação depende do objetivo:
+
+Estratégia / Configuração | Melhor Para... | Característica Principal
+-- | -- | --
+Decodificação Gulosa | Perguntas factuais, resumos, precisão. | Previsível e segura.
+Amostragem (Temp. Baixa) | Equilíbrio entre criatividade e coerência. | Variada, mas controlada.
+Amostragem (Temp. Alta) | Criatividade, geração de histórias, brainstorming. | Imprevisível e inovadora.
+Busca em Feixe | Tarefas onde a fluência global é crucial (ex.: tradução). | Otimiza a sequência completa.
+
 # Alucinação
 
 ### Introdução: O que é Alucinação?
