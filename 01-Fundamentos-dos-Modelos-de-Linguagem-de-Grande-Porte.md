@@ -92,6 +92,50 @@ Esses vetores de saída são projetados para serem usados por outros modelos em 
 
    - Os documentos mais similares (em significado) são retornados.
 
+## Decodificadores (Decoders) e a Geração de Texto
+
+Modelos decodificadores são os mais conhecidos atualmente (ex.: GPT-4, Cohere Command, Llama). Sua função é gerar texto.
+
+### Funcionamento Básico: Um Token de Cada Vez
+
+Um decodificador funciona de maneira sequencial:
+
+- Recebe uma sequência de tokens (palavras ou partes de palavras) como entrada.
+
+- Com base nessa entrada, calcula uma distribuição de probabilidade sobre todo o seu vocabulário.
+
+- Emite o token mais provável para ser o próximo na sequência.
+
+É crucial entender: um decodificador gera apenas um token por vez.
+
+### Como Gerar Sequências Longas?
+
+Para gerar frases, parágrafos ou documentos completos, o processo é iterativo e computacionalmente custoso:
+
+- A sequência de entrada é fornecida e o modelo gera o primeiro token.
+
+- Esse token gerado é anexado à sequência de entrada.
+
+- Essa nova sequência, agora maior, é alimentada novamente no modelo para gerar o token seguinte.
+
+- O processo se repete até que uma condição de parada seja atingida (ex.: um token de "fim de texto" seja gerado ou um limite de comprimento seja alcançado).
+
+### Capacidades dos Decodificadores Modernos
+
+Esses modelos se popularizaram devido à sua impressionante capacidade de:
+
+- Gerar texto fluente e coerente.
+
+- Responder a perguntas.
+
+- Participar de diálogos.
+
+- Realizar uma variedade de tarefas complexas.
+
+## Modelos Codificador-Decodificador
+
+
+
 
 
 
