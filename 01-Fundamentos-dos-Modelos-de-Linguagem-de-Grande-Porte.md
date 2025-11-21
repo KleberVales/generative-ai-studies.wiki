@@ -74,7 +74,7 @@ Em um modelo como o BERT:
 
 - Além disso, gera um vetor que representa a sentença inteira.
 
-## Aplicações dos Codificadores
+### Aplicações dos Codificadores
 
 Esses vetores de saída são projetados para serem usados por outros modelos em tarefas como:
 
@@ -133,6 +133,18 @@ Esses modelos se popularizaram devido à sua impressionante capacidade de:
 - Realizar uma variedade de tarefas complexas.
 
 ## Modelos Codificador-Decodificador
+
+Uma terceira arquitetaria combina os dois blocos anteriores, "colando" um codificador a um decodificador.
+
+### Aplicação Primária: Tarefas de Sequência para Sequência
+
+Esses modelos são tradicionalmente usados para tarefas como tradução automática. O processo funciona da seguinte forma:
+
+- Codificação: Os tokens do texto de origem (ex.: em inglês) são passados para o codificador, que gera embeddings para toda a sentença.
+
+- Decodificação: Esses embeddings são então passados para o decodificador.
+
+- Geração Iterativa: O decodificador começa a gerar os tokens do texto-alvo (ex.: em português), um por vez. Cada token gerado é realimentado no decodificador, junto com a informação do codificador, para gerar o próximo token, até que a tradução esteja completa.
 
 
 
