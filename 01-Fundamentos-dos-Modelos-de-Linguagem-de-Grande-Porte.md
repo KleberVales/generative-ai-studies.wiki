@@ -304,6 +304,78 @@ A injeção de prompt também pode ser usada para extrair informações confiden
 
 - Impacto: Sem mecanismos de proteção robustos, um modelo pode memorizar e regurgitar informações privadas que viu durante seu treinamento. Isso representa uma violação de dados grave e um risco significativo de conformidade e segurança.
 
+# Treinamento
+
+### Treinamento
+
+Nas lições anteriores, vimos que o prompting é uma forma de influenciar a distribuição de probabilidades de um modelo alterando sua entrada. No entanto, essa abordagem tem limitações significativas:
+
+- Alta Sensibilidade: Pequenas mudanças no prompt podem causar variações grandes e imprevisíveis na saída.
+
+- Alcance Limitado: Como os parâmetros do modelo permanecem fixos, a capacidade de alterar fundamentalmente seu comportamento é restrita.
+
+Em alguns cenários, como a adaptação de domínio (usar um modelo treinado em um contexto geral para uma área específica, como direito ou medicina), apenas o prompting pode ser insuficiente. Para essas situações, é necessário um método mais profundo: o Treinamento.
+
+## 1. O que é o Treinamento?
+
+Diferente do prompting, o treinamento altera diretamente os parâmetros internos do modelo. O processo, em alto nível, segue esta lógica:
+
+- O modelo recebe uma entrada.
+
+- Ele faz uma previsão para uma saída esperada (ex.: completar uma frase).
+
+- A previsão é comparada com a resposta correta.
+
+- Os parâmetros do modelo são ajustados para que, na próxima vez, sua previsão seja mais precisa.
+
+Esse processo modifica permanentemente o modelo, fazendo com que a distribuição de probabilidades para qualquer entrada mude, idealmente, para melhor.
+
+## 2. Abordagens de Treinamento
+
+Existem várias maneiras de treinar um modelo, cada uma com suas vantagens e custos. Abaixo estão quatro abordagens principais:
+
+### A. Ajuste Fino (Fine-Tuning) Clássico
+
+- Conceito: Parte de um modelo pré-treinado (ex.: BERT) e usa um conjunto de dados rotulado para uma tarefa específica. Todos os parâmetros do modelo são atualizados durante o treinamento.
+
+- Contexto: Era o método padrão por volta de 2019. Apesar de custoso para a época, é muito mais barato do que treinar os grandes modelos atuais do zero.
+
+### B. Ajuste Fino com Eficiência de Parâmetros (PEFT)
+Motivação: O ajuste fino clássico em modelos muito grandes (com dezenas de bilhões de parâmetros) é extremamente caro.
+
+- Solução: Métodos PEFT isolam um subconjunto mínimo de parâmetros para treinar ou adicionam um pequeno número de novos parâmetros ao modelo, mantendo a maior parte do modelo original intacta.
+
+- Exemplo: LoRA (Low Rank Adaptation): Técnica popular que adiciona e treina parâmetros extras, de forma eficiente, sem alterar os parâmetros originais do modelo.
+
+### C. Prompting Suave (Soft Prompting)
+
+- Conceito: Diferente dos prompts de texto comum, o soft prompting adiciona parâmetros treináveis diretamente no início da sequência de entrada. Pode-se pensar nisso como adicionar "palavras" especiais e otimizadas que orientam o modelo para uma tarefa.
+
+- Diferença Chave: Enquanto um prompt tradicional é um texto estático, um soft prompt é aprendido durante o treinamento. Seus parâmetros são inicializados de forma aleatória e refinados iterativamente.
+
+### D. Pré-Treinamento Contínuo (Continual Pre-Training)
+
+- Conceito: Similar ao ajuste fino clássico, pois também altera todos os parâmetros do modelo, sendo uma opção cara. Sua principal diferença é que não requer dados rotulados.
+
+- Funcionamento: O modelo é simplesmente alimentado com um grande volume de textos de um novo domínio (ex.: artigos científicos) e continua o treinamento em sua tarefa original: prever a próxima palavra.
+
+- Aplicação: Muito eficaz para adaptar um modelo geral para um domínio especializado.
+
+## 3. O Custo do Treinamento
+
+O custo de treinar um LLM varia drasticamente dependendo do método e do tamanho do modelo. A tabela abaixo oferece uma estimativa geral (os valores exatos dependem de hardware, quantidade de dados, tempo de treinamento, etc.).
+
+
+Método | Tamanho do Modelo | Custo Estimado (Recursos/ Tempo)
+-- | -- | --
+Pré-Treinamento (do zero) | Qualquer | Extremamente Alto. Requer centenas ou milhares de GPUs por vários dias.
+Ajuste Fino Clássico | Grande (ex.: >150B parâmetros) | Muito Alto. Similar ao pré-treinamento, mas potencialmente por menos tempo.
+Métodos PEFT / Soft Prompt | Grande (ex.: >150B parâmetros) | Moderado. Requer um punhado de GPUs por algumas horas.
+Geração de Texto (Inferência) | Pequeno (ex.: 7B parâmetros) | Baixo. Realizado em uma única GPU em segundos.
+  | Grande (ex.: >150B parâmetros) | Moderado/Baixo. Pode exigir de 8 a 16 GPUs, mas ainda assim é rápido.
+
+
+
 
 
 
