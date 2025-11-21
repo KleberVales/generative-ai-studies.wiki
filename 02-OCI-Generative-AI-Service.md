@@ -258,3 +258,122 @@ Top K | Restringe a escolha aos K tokens mais prováveis. | Foca em opções c
 Top P | Restringe a escolha a um grupo por probabilidade acumulada. | Equilíbrio entre coerência e diversidade.
 Penalidades | Penaliza tokens repetidos. | Texto mais natural e menos repetitivo.
 
+
+# Modelos de Embedding no OCI Generative AI Service
+
+## 1. O que são Embeddings?
+
+Embeddings são representações numéricas de um texto, convertidas em sequências de números (vetores).
+
+- Escala do Texto: O texto pode ser uma palavra, uma frase, uma sentença, um parágrafo ou um documento inteiro.
+
+- Objetivo Principal: Facilitar que os computadores compreendam as relações semânticas entre diferentes partes do texto, representando seu significado no espaço vetorial.
+
+## 2. Funcionamento e Aplicações dos Embeddings
+
+### A. Como são Gerados: Codificadores (Encoders)
+
+- Os embeddings são gerados por modelos de LLM do tipo codificador (encoder).
+
+- Processo: O codificador recebe o texto (ex: a frase "They sent me a") e o converte em um conjunto de vetores – um para cada palavra e, muitas vezes, um vetor que representa o significado de toda a sentença.
+
+### B. Aplicação Prática: Tradução Automática
+
+- Os embeddings são a base para tarefas de sequência para sequência, como a tradução automática.
+
+- Fluxo:
+
+   - O codificador transforma a frase de origem (ex: em inglês) em um conjunto de vetores (embeddings).
+
+   - Esses vetores são passados para o decodificador.
+
+   - O decodificador, de forma iterativa, gera os tokens de saída (ex: a tradução em hebraico).
+
+### C. Embeddings de Palavras: Capturando Propriedades
+
+- Os embeddings de palavras capturam propriedades semânticas em um espaço multidimensional.
+
+- Exemplo Ilustrativo (em 2D):
+
+   - Palavras como "filhote de gato" (kitten), "gato" (cat), "filhote de cachorro" (puppy), "cachorro" (dog), "leão" (lion) e "elefante" (elephant) podem ser mapeadas em um gráfico com eixos como "idade" e "tamanho".
+
+   - Na prática, os embeddings reais usam centenas ou milhares de dimensões (coordenadas) para representar nuances muito mais complexas do significado.
+
+### D. Similaridade Numérica e Semântica
+
+- Por serem vetores, podemos calcular a similaridade numérica entre embeddings usando métricas como Similaridade de Cosseno ou Produto Escalar.
+
+- Princípio Fundamental: Embeddings que são numericamente similares também são semanticamente similares (ou seja, seus significados estão próximos).
+
+- Exemplo: O vetor da palavra "cachorro" será numericamente mais próximo do vetor de "filhote" do que dos vetores de "maçã" ou "Paris". Isso permite a formação de agrupamentos (clusters) naturais de palavras relacionadas (ex: animais, frutas, cidades).
+
+### E. Embeddings de Sentenças e Frases
+
+- O conceito se estende para unidades maiores de texto. Um embedding de sentença associa uma frase inteira a um vetor de números.
+
+- Princípio: Sentenças com significados similares recebem vetores similares.
+
+- Exemplo: A frase "companheiros caninos dizem" terá um embedding mais próximo da palavra "latido" do que de "miado", que estaria mais próximo de "amigos felinos dizem".
+
+## 3. Caso de Uso Principal: Geração Aumentada por Recuperação (RAG)
+
+Um dos usos mais importantes dos embeddings é viabilizar sistemas RAG (Retrieval-Augmented Generation), que conectam LLMs a dados corporativos específicos.
+
+### Como o RAG Funciona:
+
+- Preparação do Conhecimento:
+
+   - Um grande corpus de documentos (ex: manuais, artigos) é dividido em pedaços (ex: parágrafos).
+
+   - Um modelo de embedding gera um vetor para cada pedaço de texto.
+
+   - Esses vetores são armazenados em um banco de dados vetorial.
+
+- Operação (Quando uma Pergunta é Feita):
+
+   - A pergunta do usuário é convertida em um vetor usando o mesmo modelo de embedding.
+
+   - O banco de dados vetorial realiza uma busca para encontrar os pedaços de texto mais similares (usando similaridade de cosseno) ao vetor da pergunta.
+
+   - Esses textos recuperados (o contexto relevante) são inseridos no prompt enviado ao LLM.
+
+   - O LLM gera uma resposta fundamentada no contexto fornecido, combinando seu conhecimento geral com a informação específica recuperada.
+
+A qualidade da recuperação é crucial para o sucesso do RAG, e é aqui que a precisão dos modelos de embedding é critical.
+
+## 4. Modelos de Embedding Disponíveis no OCI
+
+O serviço oferece modelos da Cohere para geração de embeddings:
+
+Modelo | Descrição | Dimensões do Vetor | Tokens Máximos por Entrada
+-- | -- | -- | --
+cohere.embed-english-v3.0 | Modelo de última geração para texto em inglês. Avalia a qualidade do conteúdo, melhorando drasticamente a recuperação em sistemas RAG. | 1.024 | 512
+cohere.embed-english-light-v3.0 | Versão menor e mais rápida do modelo em inglês. | 384 | 512
+cohere.embed-multilingual-v3.0 | Modelo state-of-the-art para mais de 100 idiomas. Permite busca dentro do mesmo idioma e de forma cruzada (ex: consulta em francês em documentos ingleses). | 1.024 | 512
+cohere.embed-multilingual-light-v3.0 | Versão menor e mais rápida do modelo multilíngue. | 384 | 512
+
+
+### Informações Técnicas Adicionais:
+
+- Entrada: Você pode enviar texto para criar embeddings de duas formas:
+
+   - Fornecendo frases ou parágrafos individualmente via API.
+
+   - Fazendo o upload de um arquivo.
+
+- Limite de Lote: Um máximo de 96 entradas é permitido por execução.
+
+- Recomendação: Sempre que possível, utilize os modelos da série v3.0 devido às suas melhorias significativas na qualidade da recuperação, especialmente com conjuntos de dados complexos.
+
+## Resumo Final
+
+- Embeddings são vetores numéricos que representam o significado do texto.
+
+- Eles permitem medir a similaridade semântica e são a espinha dorsal de sistemas avançados como o RAG.
+
+- O OCI Generative AI Service oferece uma variedade de modelos da Cohere, otimizados para inglês e multilíngue, permitindo que você adicione conhecimento específico às suas aplicações de IA Generativa de forma eficiente.
+
+
+
+
+
