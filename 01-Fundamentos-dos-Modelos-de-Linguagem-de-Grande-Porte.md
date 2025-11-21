@@ -564,6 +564,118 @@ Modelos como o TRUE já realizam essa tarefa, embora tendam a ser conservadores.
 
 Há um esforço significativo para desenvolver LLMs que, ao responderem a uma pergunta, também citem as fontes que utilizaram para chegar àquela resposta. Isso permite que o usuário verifique a credibilidade da informação fornecida.
 
+# Aplicações Avançadas de LLMs
+
+### Introdução
+
+Esta lição final explora algumas das aplicações mais impactantes e promissoras dos LLMs, indo além da geração simples de texto. Abordaremos sistemas que combinam LLMs com bancos de dados externos, geração de código, multimodalidade e a emocionante área de agentes de linguagem.
+
+## 1. Geração Aumentada por Recuperação (RAG)
+
+Os sistemas RAG (Retrieval-Augmented Generation) são uma arquitetura poderosa e conceitualmente simples para reduzir alucinações e melhorar a precisão factual dos LLMs.
+
+**Como Funciona:**
+
+O processo segue três etapas principais:
+
+- Consulta: Um usuário faz uma pergunta.
+
+- Busca: O sistema transforma a pergunta em uma consulta e a usa para buscar em um banco de dados (ex.: um corpus de documentos, manuais, artigos).
+
+- Geração: Os documentos mais relevantes retornados pela busca são inseridos no prompt do LLM, junto com a pergunta original. O modelo então gera uma resposta baseada nesse contexto fornecido.
+
+### Vantagens e Aplicações:
+
+- **Menos Alucinações:** Ao fornecer o contexto correto, é mais fácil para o modelo gerar uma resposta precisa do que confiar apenas em sua memória interna (pré-treinamento).
+
+- **Melhoria "Não-Paramétrica":** A qualidade do sistema melhora sem alterar o modelo em si, simplesmente adicionando mais documentos ao banco de dados.
+
+- **Casos de Uso:** São amplamente usados para:
+
+   - Perguntas e respostas sobre documentação interna.
+
+   - Atendimento ao cliente.
+
+   - Verificação de fatos (fact-checking).
+
+   - Diálogo baseado em conhecimento específico.
+
+## 2. Modelos de Linguagem para Código (Code Models)
+
+Estes são LLMs especializados, treinados em grandes volumes de código-fonte, comentários e documentação.
+
+### Capacidades:
+
+- Completação de Código: Sugerem a próxima linha ou função.
+
+- Geração de Código a Partir de Descrições: Convertem instruções em linguagem natural (ex.: "crie uma função que calcule o imposto de renda") em código executável.
+
+- Geração de Documentação.
+
+### Exemplos e Impacto:
+
+- Modelos Famosos: GitHub Copilot, Codex, Code Llama.
+
+- Por que são tão eficazes? A linguagem de programação é mais estruturada, repetitiva e menos ambígua que a linguagem natural, tornando a tarefa de geração mais fácil para o modelo.
+
+- Benefícios Práticos:
+
+   - Elimina a escrita de código "boilerplate" (repetitivo).
+
+   - Ajuda a programar em linguagens desconhecidas.
+
+- Limitações Atuais: Tarefas complexas, como corrigir bugs automaticamente, ainda são um grande desafio, com as melhores modelos tendo uma taxa de sucesso inferior a 15%.
+
+## 3. Modelos Multimodais
+
+Estes modelos são treinados com e são capazes de processar e gerar múltiplos tipos de dados (modalidades), como texto, imagens e áudio.
+
+### A Técnica de Difusão (Diffusion Models):
+
+Enquanto os LLMs de texto geram uma palavra por vez, os modelos de imagem por difusão funcionam de forma diferente:
+
+- Começam com Ruído: Iniciam com uma imagem composta inteiramente por ruído aleatório.
+
+- Refinamento Iterativo: Iterativamente, refinam todos os pixels da imagem simultaneamente até que uma imagem coerente surja.
+
+### O Desafio do Texto:
+
+Aplicar essa técnica de "decodificação conjunta" ao texto é muito mais difícil porque:
+
+- Tamanho Variável: Não sabemos quantas palavras uma frase terá antes de começar a gerá-la, enquanto uma imagem tem um número fixo de pixels.
+
+- Discreto vs. Contínuo: Palavras são unidades discretas, enquanto cores de pixels são valores contínuos, o que torna o refinamento gradual muito mais complexo.
+
+## 4. Agentes de Linguagem (Language Agents)
+
+Agentes de linguagem são sistemas que utilizam LLMs para tomar sequências de decisões e realizar tarefas complexas em um ambiente, imitando um processo de raciocínio.
+
+### Funcionamento Básico:
+
+O agente opera em um ciclo:
+
+- Objetivo: Recebe um objetivo (ex.: "Compre um casaco azul no tamanho M").
+
+- Ação: Toma uma ação para alcançá-lo (ex.: "Fazer uma busca no site X por 'casaco azul M'").
+
+- Observação: O ambiente responde (ex.: mostra os resultados da busca).
+
+- Repetição: O agente observa a resposta, planeja o próximo passo (ex.: "Clicar no terceiro resultado") e repete o ciclo até concluir a tarefa.
+
+### O Framework ReAct e o Uso de Ferramentas:
+
+- ReAct: Um trabalho seminal que propõe fazer o agente emitir "pensamentos" (thoughts). Esses pensamentos são textos onde o modelo resume o objetivo, o que já fez e qual a próxima ação planejada, promovendo um raciocínio mais transparente e estruturado.
+
+- Uso de Ferramentas (Tool Use): Uma capacidade crucial é ensinar os LLMs a usar ferramentas externas (APIs, calculadoras, bancos de dados). Em vez de tentar calcular 235 * 187 internamente, o modelo pode aprender a gerar uma chamada para uma API de calculadora e usar o resultado. Isso expande enormemente suas capacidades além do que está no texto de treinamento.
+
+
+
+
+
+
+
+
+
 
 
 
