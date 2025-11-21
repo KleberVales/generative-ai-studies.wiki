@@ -153,5 +153,53 @@ Esta fase combina a pergunta do usuário com o contexto recuperado para gerar a 
 
 A arquitetura RAG é extremamente eficaz para cenários em que os modelos generativos precisam ser suplementados com informações específicas, atualizadas ou privadas que não estão contidas em seus dados de treinamento originais. Ela transforma um LLM genérico em um especialista bem-informado sobre o seu domínio específico.
 
+# Fase de Ingestão no RAG: Preparando os Dados
+
+A fase de ingestão é o primeiro e crucial passo em um pipeline RAG, onde preparamos a base de conhecimento para que ela possa ser eficientemente consultada. Esta fase é composta por duas etapas principais: Carregamento e Fragmentação dos documentos.
+
+## 1. Carregamento de Documentos
+
+O processo começa com a importação dos documentos que formarão a base de conhecimento do sistema.
+
+- Fontes e Formatos Diversos: Os documentos podem vir de várias fontes e ter diversos formatos, como PDF, CSV, HTML, JSON, Word, entre outros.
+
+- Frameworks de Apoio: A maioria dos frameworks de LLM, como o LangChain, oferece classes carregadoras (loader classes) específicas para lidar com cada tipo de documento.
+
+- Escala: Essas classes suportam tanto o carregamento de um documento único quanto de todos os documentos em um diretório específico, automatizando o processo.
+
+## 2. Fragmentação de Documentos (Chunking)
+
+Após o carregamento, os documentos precisam ser quebrados em partes menores, conhecidas como chunks ou fragmentos. Esta etapa é vital para a eficácia do RAG.
+
+Considerações Chave para uma Boa Fragmentação:
+
+### A. Tamanho do Chunk
+
+- Limitação do Modelo: O tamanho máximo de um chunk é limitado pela janela de contexto do LLM (o número máximo de tokens que ele pode processar de uma vez).
+
+- Equilíbrio é Fundamental:
+
+   - Chunks Muito Pequenos: Podem perder o significado semântico por não conterem contexto suficiente.
+
+   - Chunks Muito Grandes: Podem ser pouco específicos e dificultar a recuperação precisa da informação mais relevante, além de correr o risco de não caber no prompt final.
+
+### B. Sobreposição de Chunks (Chunk Overlap)
+
+- Objetivo: Manter a continuidade do contexto entre os fragmentos.
+
+- Como Funciona: Ao criar um chunk, inclui-se uma pequena parte do final do chunk anterior no início do próximo.
+
+- Benefício: Isso evita que ideias ou fatos importantes sejam "cortados" no meio entre dois chunks, melhorando a coerência das informações recuperadas.
+
+### C. Preservação da Estrutura Semântica
+
+- Estratégia Inteligente: Os divisores de texto (text splitters) não cortam o documento aleatoriamente. Eles tentam respeitar a estrutura natural do texto.
+
+- Hierarquia de Separadores: O divisor geralmente tenta primeiro quebrar o texto em parágrafos. Se os parágrafos forem muito longos, ele tenta quebrar em sentenças e, por último, em palavras.
+
+- Resultado: O objetivo é criar chunks que, dentro do tamanho desejado, sejam unidades de significado ricas e autocontidas.
+
+
+
 
 
