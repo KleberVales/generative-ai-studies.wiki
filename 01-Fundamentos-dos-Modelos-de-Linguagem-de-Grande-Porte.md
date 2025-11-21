@@ -15,3 +15,33 @@ Um modelo de linguagem calculará para nós uma distribuição sobre um vocabul�
 - Para aquele espaço em branco na frase, o modelo atribuirá uma probabilidade a cada palavra do seu vocabulário, indicando a chance de ela aparecer ali.
 
 É importante notar que, ao processar uma sequência de palavras, o modelo gera uma probabilidade para cada palavra do seu vocabulário, mas não para palavras fora dele.
+
+## O que torna um Modelo de Linguagem "Grande" (Large)?
+
+Os Modelos de Linguagem Grande (LLMs) não são fundamentalmente diferentes dos modelos de linguagem comuns. O "L" em LLM significa "Large" (Grande), mas este termo é um tanto vago.
+
+- O termo "grande" refere-se ao número de parâmetros do modelo.
+
+- Não existe um consenso ou um limite definido que determine quando um modelo se torna "grande", "extra-grande" ou "não grande".
+
+- Em geral, quando as pessoas falam sobre LLMs, referem-se a um tipo específico de modelo de linguagem usado para gerar texto, embora isso não seja uma regra absoluta.
+
+- O termo LLM é por vezes usado inclusive para descrever modelos menores, como o BERT, que alguns podem não considerar "grandes".
+
+## O que podemos fazer com os LLMs? Três Áreas Técnicas Principais
+
+Sabemos que um LLM pode calcular uma distribuição de probabilidades para palavras. Isso nos leva a três perguntas fundamentais que nortearão este módulo:
+
+- Podemos influenciar essa distribuição?
+
+- Que mecanismos temos para alterá-la?
+
+- Uma vez obtida a distribuição, como podemos usá-la para gerar texto?
+
+Para responder a essas perguntas, exploraremos três áreas técnicas principais:
+
+**1. Arquitetura**
+**2. Como Afetar a Distribuição do LLM**
+**3. Decodificação (Decoding)**
+
+
