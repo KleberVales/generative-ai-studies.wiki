@@ -837,7 +837,8 @@ Entenda o Modelo de Custo: O custo é baseado em horas-unidade. A hospedagem tem
 
 # Configuração de Fine-Tuning em IA Generativa
 
-1. Métodos de Treinamento: T-Few e LoRA
+## 1. Métodos de Treinamento: T-Few e LoRA
+
 O serviço oferece dois métodos de Ajuste Fino Eficiente de Parâmetros (PEFT), que permitem adaptar um modelo sem reconstruí-lo completamente.
 
 Objetivo do PEFT: Fazer pequenos ajustes em um modelo complexo para uma nova tarefa, sem alterar todos os seus parâmetros.
@@ -851,9 +852,9 @@ LoRA (Low Rank Adaptation) | Acoplar "engrenagens especiais" à máquina. | Adi
 
 Ambos os métodos permitem que a "máquina" (o modelo) execute uma nova tarefa sem precisar de uma reengenharia completa, sendo eficientes em custo e tempo.
 
-2. Hiperparâmetros de Fine-Tuning e Suas Funções
-Os hiperparâmetros controlam o processo de treinamento. Continuando com a analogia da máquina:
+## 2. Hiperparâmetros de Fine-Tuning e Suas Funções
 
+Os hiperparâmetros controlam o processo de treinamento. Continuando com a analogia da máquina:
 
 Hiperparâmetro | Analogia ("A Máquina") | Definição Técnica
 -- | -- | --
@@ -866,10 +867,11 @@ Intervalo de Log de Métricas (Log Model Metrics Interval) | Com que frequênci
 
 Nota: Os intervalos válidos e valores padrão podem mudar. Sempre consulte a documentação mais recente para configurar seu treinamento.
 
-3. Avaliando os Resultados do Fine-Tuning
+## 3. Avaliando os Resultados do Fine-Tuning
 Após o treinamento, é crucial medir se o modelo personalizado tem um bom desempenho. Duas métricas principais são usadas:
 
-A. Acurácia (Accuracy)
+### A. Acurácia (Accuracy)
+
 O que mede: A porcentagem de tokens gerados pelo modelo que correspondem exatamente aos tokens da resposta correta anotada (ground truth).
 
 Limitação: É uma métrica rígida. Mesmo que a saída do modelo tenha o mesmo significado, se usar sinônimos ou palavras diferentes, a acurácia será baixa.
@@ -888,7 +890,8 @@ Tokens Incorretos: "dormiu" (deveria ser "sentou"), "carpete" (deveria ser "tape
 
 Acurácia: 4 acertos / 6 tokens totais = 67%.
 
-B. Perda (Loss)
+### B. Perda (Loss)
+
 O que mede: Quão "erradas" as previsões do modelo são. É calculada pela diferença entre a distribuição de probabilidade gerada pelo modelo e a saída ideal.
 
 Vantagem: É a métrica preferida para IA Generativa, pois captura nuances de significado e contexto, não apenas correspondência exata de palavras.
@@ -919,7 +922,7 @@ Perda Alta: Saídas aleatórias ou muito incorretas.
 
 Tendência Ideal: A perda deve diminuir durante o treinamento, indicando que o modelo está aprendendo.
 
-Resumo das Métricas de Avaliação
+## Resumo das Métricas de Avaliação
 
 Métrica | Mede... | Ideal para... | Limitação
 -- | -- | -- | --
