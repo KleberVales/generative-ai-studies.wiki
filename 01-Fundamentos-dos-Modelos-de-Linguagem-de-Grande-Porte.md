@@ -40,8 +40,8 @@ Sabemos que um LLM pode calcular uma distribuição de probabilidades para palav
 
 Para responder a essas perguntas, exploraremos três áreas técnicas principais:
 
-**1. Arquitetura**
-**2. Como Afetar a Distribuição do LLM**
+**1. Arquitetura**\
+**2. Como Afetar a Distribuição do LLM**\
 **3. Decodificação (Decoding)**
 
 
