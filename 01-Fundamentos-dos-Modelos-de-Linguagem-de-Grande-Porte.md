@@ -44,4 +44,17 @@ Para responder a essas perguntas, exploraremos três áreas técnicas principais
 **2. Como Afetar a Distribuição do LLM**\
 **3. Decodificação (Decoding)**
 
+# Arquiteturas de LLMs
+
+## Introdução
+
+Nesta lição, exploraremos as principais arquiteturas que formam a base dos Modelos de Linguagem Grande (LLMs). O foco estará em dois tipos fundamentais: Codificadores (Encoders) e Decodificadores (Decoders). Essas arquiteturas estão diretamente associadas a duas capacidades distintas dos modelos:
+
+1. Criação de Embeddings (Codificadores)
+2. Geração de Texto (Decodificadores)
+
+Ambas são construídas sobre um bloco fundamental chamado Transformer, uma arquitetura revolucionária apresentada no artigo "Attention Is All You Need" (2017), que transformou o processamento de linguagem natural e o aprendizado de máquina.
+
+
+
 
