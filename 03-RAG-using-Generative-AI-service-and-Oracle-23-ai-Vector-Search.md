@@ -235,6 +235,120 @@ chunks = text_splitter.split_text(text)
 
 - chunk_overlap=200: Garante uma sobreposição de 200 caracteres entre chunks consecutivos para preservar o contexto.
 
+# Embeddings e Armazenamento Vetorial no RAG
+
+## 1. O que são Embeddings?
+
+Para que máquinas possam entender o significado das palavras, foi desenvolvido o conceito de embeddings.
+
+- Analogia Humana: Um humano sabe que a palavra "tigre" é semanticamente similar a "leão" e "elefante" (animais) e não a "maçã" ou "Paris".
+
+- Representação para Máquinas: Embeddings são representações numéricas (vetores) de palavras, frases ou documentos que capturam seu significado semântico.
+
+- Princípio de Funcionamento: Palavras, frases ou documentos com significados similares possuem embeddings numericamente próximos em um espaço multidimensional. Itens com significados diferentes têm embeddings distantes.
+
+**Exemplo Visual (em 2D):**
+
+Imagine um gráfico onde palavras como "cachorro", "gato" e "leão" formam um agrupamento (cluster). A palavra "tigre", ao ser convertida em um embedding, seria posicionada próxima a esse agrupamento de animais, e distante de agrupamentos como "maçã", "banana" (frutas) ou "Paris", "Tóquio" (lugares).
+
+## 2. Gerando Embeddings a Partir dos Chunks
+
+Após dividir os documentos em chunks, a próxima etapa é converter cada chunk de texto em seu respectivo embedding.
+
+- Modelos de Embedding: Essa conversão é feita usando modelos de embedding treinados especificamente para essa tarefa.
+
+- Opções com Oracle 23ai:
+
+   - Fora do Banco de Dados: É possível usar modelos de terceiros (como os do OCI Generative AI) via APIs.
+
+   - Dentro do Banco de Dados (Recomendado para Segurança): O Oracle 23ai permite importar modelos no formato ONNX e gerar os embeddings diretamente dentro do banco de dados, mantendo os dados confidenciais sempre no ambiente seguro da OCI.
+
+## 3. Armazenando os Embeddings no Oracle Database 23ai
+
+Para realizar buscas semânticas eficientes, os embeddings gerados precisam ser armazenados de forma adequada.
+
+- Novo Tipo de Dado: O Oracle 23ai introduziu o tipo de dado VECTOR especificamente para armazenar embeddings.
+
+- Criação da Tabela: Você pode criar uma tabela com uma coluna do tipo VECTOR, assim como tem colunas para VARCHAR2, NUMBER, etc.
+
+- Inserção de Dados: É possível usar instruções INSERT e UPDATE SQL convencionais para armazenar os vetores nessa coluna, junto com os metadados do chunk (ex.: ID do documento, número da página).
+
+## 4. Exemplo de Código (Fluxo Completo)
+O trecho de código abaixo (em Python, usando um framework como LangChain) ilustra o processo completo: desde a conexão com o banco até o armazenamento dos chunks vetorizados.
+
+python
+
+```py
+
+# 1. CONEXÃO COM O BANCO DE DADOS
+# Estabelece a conexão com o Oracle Database 23ai
+from langchain.vectorstores.utils import OracleDB
+db_connection = OracleDB.connect(
+    username="seu_usuario",
+    password="sua_senha",
+    dsn="nome_do_serviço"
+)
+
+# 2. PREPARAÇÃO DOS DOCUMENTOS
+# Converte a lista de 'chunks' em uma lista de objetos 'Document' (com conteúdo e metadados)
+from langchain.schema import Document
+
+documents_list = []
+for chunk in chunks:  # 'chunks' foi gerado na etapa anterior de fragmentação
+    # Cria um dicionário de metadados para o chunk (ex.: ID, link, página)
+    metadata = {"id": chunk.id, "link": chunk.source, "page": chunk.page_number}
+    # Cria o objeto Document com o texto e seus metadados
+    doc = Document(page_content=chunk.text, metadata=metadata)
+    documents_list.append(doc)
+
+# 3. CRIAÇÃO DO MODELO DE EMBEDDING
+# Utiliza o OCI Generative AI Service para gerar os vetores
+from langchain.embeddings import OCIGenAIEmbeddings
+
+embedding_model = OCIGenAIEmbeddings(
+    model_id="cohere.embed-multilingual-v3.0",  # Modelo de embedding
+    service_endpoint="https://inference.generativeai.us-chicago-1.oci.oraclecloud.com",
+    compartment_id="ocid1.compartment.oc1.....",
+)
+
+# 4. ARMAZENAMENTO NO BANCO VETORIAL
+# Cria e popula a tabela vetorial no Oracle 23ai
+from langchain.vectorstores import OracleVS
+
+vector_store = OracleVS.from_documents(
+    documents=documents_list,     # Lista de documentos
+    embedding=embedding_model,    # Modelo para criar os embeddings
+    db_connection=db_connection,  # Conexão com o banco
+    table_name="MINHA_TABELA_VETORIAL",  # Nome da tabela que será criada
+    distance_strategy="COSINE"    # Estratégia para medir similaridade (Cosseno)
+)
+
+```
+
+**Explicação do Código:**
+
+1. Conexão (OracleDB.connect): Conecta à instância do Oracle Database 23ai.
+
+2. Documentos (Document): Transforma os chunks de texto em uma estrutura padronizada que contém o conteúdo e metadados.
+
+3. Modelo (OCIGenAIEmbeddings): Configura o cliente para usar um modelo de embedding específico do OCI Generative AI.
+
+4. Armazenamento (OracleVS.from_documents): É o coração do processo. Este método:
+
+    - Pega a lista de documentos.
+
+    - Usa o embedding_model para converter o page_content de cada documento em um vetor.
+
+    - Conecta-se ao banco via db_connection.
+
+    - Cria uma tabela com o nome table_name (se não existir) com uma coluna VECTOR.
+
+    - Insere cada documento junto com seu embedding na tabela.
+
+    - Configura a distance_strategy (ex.: COSINE) que define como a similaridade entre vetores será calculada nas buscas futuras.
+
+Após a execução desse código, sua base de conhecimento estará vetorizada e armazenada no Oracle 23ai, pronta para ser consultada de forma semântica na fase de recuperação (Retrieval) do RAG.
+
 
 
 
