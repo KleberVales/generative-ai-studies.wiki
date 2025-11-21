@@ -746,3 +746,98 @@ Estágio | Vantagem
 Treinamento (Fine-Tuning) | Mais rápido e barato que o método Vanilla.
 Inferência (Hosting) | Compartilhamento de memória no cluster, permitindo múltiplos modelos com custo reduzido e sobrecarga mínima.
 
+# Dimensionamento e Precificação de Clusters de IA Dedicados no OCI
+
+## 1. Tipos de Unidade de Cluster
+
+Existem quatro tipos principais de clusters de IA dedicados no OCI Generative AI Service, cada um projetado para tipos específicos de modelo e tarefa.
+
+Tipo de Unidade de Cluster | Finalidade Principal | Modelos Suportados (Exemplos)
+-- | -- | --
+Large Cohere Dedicated | Fine-tuning e Hospedagem | Família Cohere Command R (ex: Command R+).
+Small Cohere Dedicated | Fine-tuning e Hospedagem | Família Cohere Command R (ex: Command R).
+Embed Cohere Dedicated | Apenas Hospedagem | Modelos de Embedding da Cohere (Inglês, Multilíngue e versões Lite).
+Large Meta Dedicated | Fine-tuning e Hospedagem | Família Meta Llama (ex: Llama 3.3 70B, Llama 3.1 405B, Llama 3.2 Vision).
+
+**Observações Importantes:**
+
+- Sem Mistura: Os clusters são específicos do provedor do modelo. Você não pode usar um cluster Cohere para modelos Meta, e vice-versa.
+
+- Limites de Serviço: Por padrão, o limite para essas unidades é zero em seu tenancy. É necessário solicitar um aumento de limite de serviço usando os nomes específicos de SKU (ex: dedicated-unit-large-cohere-count) para poder provisioná-las.
+
+- Sem Fine-tuning para Embeddings: Não é suportado o ajuste fino de modelos de embedding, apenas sua hospedagem para inferência.
+
+## 2. Guia de Dimensionamento por Modelo
+
+A tabela abaixo mostra quantas unidades de cada tipo são necessárias para diferentes atividades. Consulte sempre a documentação mais recente, pois essas especificações podem mudar.
+
+Modelo | Atividade | Tipo de Unidade Requerido | Quantidade de Unidades
+-- | -- | -- | --
+Cohere Command R+ | Hospedagem | Large Cohere Dedicated | 2
+Cohere Command R | Fine-Tuning | Small Cohere Dedicated | 8
+Cohere Command R | Hospedagem | Small Cohere Dedicated | 1
+Meta Llama 3.3 / 3.1 | Fine-Tuning | Large Meta Dedicated | 4
+Meta Llama 3.3 / 3.1 | Hospedagem | Large Meta Dedicated | 1
+Cohere Embed Models | Hospedagem | Embed Cohere Dedicated | 1
+
+**Exemplo de Dimensionamento:**
+
+Suponha que você queira fazer o fine-tuning e depois hospedar o modelo Cohere Command R.
+
+- Fine-tuning: Requer 8 unidades do tipo Small Cohere Dedicated.
+
+- Hospedagem: Requer 1 unidade do tipo Small Cohere Dedicated.
+
+- Total Necessário: 8 + 1 = 9 unidades de Small Cohere Dedicated. Você precisaria solicitar o aumento do limite de serviço para 9.
+
+## 3. Precificação: Um Exemplo Prático
+
+Vamos calcular o custo mensal para um cenário específico.
+
+**Cenário: "Bob"**
+
+- Objetivo: Fazer fine-tuning do modelo Cohere Command R e depois hospedá-lo.
+
+- Frequência: Executa o fine-tuning uma vez por semana durante um mês (4 vezes).
+
+- Duração do Fine-tuning: Cada job leva 5 horas para ser concluído.
+
+- Hospedagem: O modelo personalizado fica hospedado continuamente durante o mês inteiro.
+
+### Passo 1: Calcular as Horas-Unidade Necessárias
+
+Atividade | Unidades Requeridas | Duração | Cálculo das Horas-Unidade
+-- | -- | -- | --
+Fine-tuning | 8 unidades | 5 horas/semana × 4 semanas | 8 × 5 × 4 = 160 horas-unidade
+Hospedagem | 1 unidade | 24h/dia × 31 dias = 744 horas/mês | 1 × 744 = 744 horas-unidade
+
+Total de Horas-Unidade no Mês: 160 (fine-tuning) + 744 (hospedagem) = 904 horas-unidade
+
+### Passo 2: Calcular o Custo Total
+
+- Suponha que o preço por hora-unidade do Small Cohere Dedicated seja $6.50 (valor ilustrativo; verifique o preço atual).
+
+- Cálculo: 904 horas-unidade × $6.50/hora-unidade = $5,876.00
+
+**Considerações de Cobrança:**
+
+- Hospedagem: Cobrança mínima é por um mês completo (744 horas), mesmo que você desligue o cluster antes.
+
+- Fine-tuning: Cobrança mínima é por 1 hora. Trabalhos com duração inferior a 1 hora serão cobrados como 1 hora. Após a primeira hora, a cobrança é por hora de uso.
+
+## Resumo das Informações Chave
+
+Escolha o Tipo de Cluster Corretamente: A seleção depende do provedor do modelo (Cohere/Meta) e da tarefa (fine-tuning/hospedagem/embedding).
+
+Solicite Aumento de Limite: Lembre-se de solicitar o aumento dos limites de serviço para as unidades de cluster necessárias antes de começar.
+
+Dimensione com a Tabela: Use a tabela de dimensionamento para calcular quantas unidades você precisa para seus modelos e atividades específicos.
+
+Entenda o Modelo de Custo: O custo é baseado em horas-unidade. A hospedagem tem um compromisso mínimo de um mês, enquanto o fine-tuning é cobrado pelo tempo de execução real (com mínimo de 1 hora).
+
+
+
+
+
+
+
