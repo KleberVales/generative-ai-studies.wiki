@@ -139,7 +139,7 @@ Esta fase é acionada quando um usuário faz uma pergunta.
 
 - Seleção do Top K: O sistema seleciona um número pré-definido (K) dos chunks mais relevantes encontrados na busca.
 
-Fase 3: Geração (Criação da Resposta Fundamentada)
+### Fase 3: Geração (Criação da Resposta Fundamentada)
 
 Esta fase combina a pergunta do usuário com o contexto recuperado para gerar a resposta final.
 
