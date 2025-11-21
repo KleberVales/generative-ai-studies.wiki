@@ -374,19 +374,7 @@ Métodos PEFT / Soft Prompt | Grande (ex.: >150B parâmetros) | Moderado. Requ
 Geração de Texto (Inferência) | Pequeno (ex.: 7B parâmetros) | Baixo. Realizado em uma única GPU em segundos.
   | Grande (ex.: >150B parâmetros) | Moderado/Baixo. Pode exigir de 8 a 16 GPUs, mas ainda assim é rápido.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+Observação: Um estudo interessante, chamado "Cramming", explora até onde é possível treinar um modelo competitivo usando apenas uma GPU por 24 horas, mostrando que há espaço para otimizações.
 
 
 
