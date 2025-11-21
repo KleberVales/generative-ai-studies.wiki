@@ -929,11 +929,68 @@ Métrica | Mede... | Ideal para... | Limitação
 Acurácia | Correspondência exata de palavras. | Tarefas com uma única resposta correta e bem definida. | Punitiva com sinônimos e reformulações, mesmo que semanticamente corretas.
 Perda (Loss) | A distância semântica/probabilística entre a previsão e o ideal. | Avaliar modelos generativos onde a criatividade e variação são aceitáveis. | Mais complexa de interpretar diretamente.
 
+# Arquitetura de Segurança no OCI Generative AI
 
+A segurança e a privacidade das cargas de trabalho dos clientes são um princípio de design essencial do serviço. Essa garantia é alcançada através de uma arquitetura de múltiplas camadas.
 
+## 1. Isolamento Físico e de Rede
 
+A base da segurança é o isolamento da infraestrutura subjacente.
 
+Clusters de IA Dedicados: As GPUs alocadas para as tarefas de um cliente são isoladas fisicamente das GPUs de outros clientes.
 
+Rede Dedicada: Essas GPUs operam dentro de uma rede RDMA (Remote Direct Memory Access) dedicada, também isolada. Isso garante alto desempenho e segurança de rede.
 
+Conclusão: Cada cliente recebe um ambiente de computação single-tenant (locatário único), assegurando que seus recursos não sejam compartilhados.
 
+## 2. Isolamento Lógico de Dados e Modelos
+
+O isolamento vai além do hardware, estendendo-se aos dados e modelos.
+
+Confinamento no Cluster: Um cluster de IA dedicado lida apenas com os modelos (base e personalizados) de um único cliente.
+
+Isolamento de Acesso: O acesso aos dados e modelos é restrito ao tenancy (conta) do cliente. Um cliente não pode visualizar, acessar ou interferir nos modelos ou dados de outro cliente.
+
+Exemplo Ilustrativo:
+
+O Cliente 1 tem seu cluster com seus modelos personalizados. Sua aplicação só pode acessar esses modelos.
+
+O Cliente 2 tem um cluster totalmente separado. A aplicação do Cliente 2 não tem como acessar os modelos do Cliente 1, e vice-versa.
+
+Este design garante isolamento completo de modelos e dados, criando um limite de segurança claro entre diferentes clientes.
+
+## 3. Integração com Serviços de Segurança do OCI
+
+O serviço Generative AI se integra e aproveita os robustos serviços de segurança já existentes na plataforma OCI.
+
+### A. Identity and Access Management (IAM)
+
+Função: Gerencia autenticação e autorização.
+
+Como é usado: Permite controlar quem (usuários, aplicações) tem acesso ao serviço e o que podem fazer.
+
+Exemplo: É possível criar políticas para que a "Aplicação X" tenha permissão para usar apenas o "Modelo Personalizado Y", enquanto a "Aplicação Z" só pode acessar o modelo base.
+
+### B. Key Management (KMS)
+
+Função: Armazena e gerencia chaves de criptografia de forma segura.
+
+Como é usado: As chaves dos modelos base são armazenadas e gerenciadas de forma segura pelo KMS.
+
+### C. Object Storage
+
+Função: Serviço de armazenamento de objetos durável e seguro.
+
+Como é usado: Os pesos dos modelos personalizados (resultado do fine-tuning) são armazenados no Object Storage.
+
+Segurança Integrada: Por padrão, todos os dados no Object Storage são criptografados, e as chaves de criptografia podem ser gerenciadas pelo serviço KMS.
+
+## Resumo da Arquitetura de Segurança
+
+Camada de Segurança | Mecanismo | Benefício
+-- | -- | --
+Infraestrutura | Clusters de GPU Dedicados + Rede RDMA Dedicada. | Isolamento físico e de rede, desempenho consistente.
+Dados/Modelos | Confinamento de modelos e dados no tenancy do cliente. | Isolamento lógico, prevenção de acesso cruzado entre clientes.
+Acesso e Identidade | Integração com OCI IAM. | Controle granular de acesso (autenticação e autorização).
+Criptografia | Integração com OCI KMS e Object Storage. | Dados e modelos criptografados em repouso.
 
