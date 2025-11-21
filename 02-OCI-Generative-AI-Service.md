@@ -841,7 +841,7 @@ Entenda o Modelo de Custo: O custo é baseado em horas-unidade. A hospedagem tem
 
 O serviço oferece dois métodos de Ajuste Fino Eficiente de Parâmetros (PEFT), que permitem adaptar um modelo sem reconstruí-lo completamente.
 
-Objetivo do PEFT: Fazer pequenos ajustes em um modelo complexo para uma nova tarefa, sem alterar todos os seus parâmetros.
+- **Objetivo do PEFT:** Fazer pequenos ajustes em um modelo complexo para uma nova tarefa, sem alterar todos os seus parâmetros.
 
 Analogia: Pense em um modelo de deep learning como uma máquina complexa com muitas peças.
 
@@ -872,55 +872,55 @@ Após o treinamento, é crucial medir se o modelo personalizado tem um bom desem
 
 ### A. Acurácia (Accuracy)
 
-O que mede: A porcentagem de tokens gerados pelo modelo que correspondem exatamente aos tokens da resposta correta anotada (ground truth).
+- O que mede: A porcentagem de tokens gerados pelo modelo que correspondem exatamente aos tokens da resposta correta anotada (ground truth).
 
-Limitação: É uma métrica rígida. Mesmo que a saída do modelo tenha o mesmo significado, se usar sinônimos ou palavras diferentes, a acurácia será baixa.
+- Limitação: É uma métrica rígida. Mesmo que a saída do modelo tenha o mesmo significado, se usar sinônimos ou palavras diferentes, a acurácia será baixa.
 
-Exemplo de Cálculo:
+**Exemplo de Cálculo:**
 
-Resposta Correta (Anotada): "O gato sentou no tapete."
+- Resposta Correta (Anotada): "O gato sentou no tapete."
 
-Resposta do Modelo: "O gato dormiu no carpete."
+- Resposta do Modelo: "O gato dormiu no carpete."
 
-Análise:
+- Análise:
 
-Tokens Corretos: "O", "gato", "no", "o" → 4 corretos.
+   - Tokens Corretos: "O", "gato", "no", "o" → 4 corretos.
 
-Tokens Incorretos: "dormiu" (deveria ser "sentou"), "carpete" (deveria ser "tapete") → 2 incorretos.
+   - Tokens Incorretos: "dormiu" (deveria ser "sentou"), "carpete" (deveria ser "tapete") → 2 incorretos.
 
-Acurácia: 4 acertos / 6 tokens totais = 67%.
+- Acurácia: 4 acertos / 6 tokens totais = 67%.
 
 ### B. Perda (Loss)
 
-O que mede: Quão "erradas" as previsões do modelo são. É calculada pela diferença entre a distribuição de probabilidade gerada pelo modelo e a saída ideal.
+- O que mede: Quão "erradas" as previsões do modelo são. É calculada pela diferença entre a distribuição de probabilidade gerada pelo modelo e a saída ideal.
 
-Vantagem: É a métrica preferida para IA Generativa, pois captura nuances de significado e contexto, não apenas correspondência exata de palavras.
+- Vantagem: É a métrica preferida para IA Generativa, pois captura nuances de significado e contexto, não apenas correspondência exata de palavras.
 
-Exemplos Comparativos:
+**Exemplos Comparativos:**
 
-Baixa Perda (Bom):
+1. Baixa Perda (Bom):
 
-Resposta Correta: "O gato sentou no tapete."
+   - Resposta Correta: "O gato sentou no tapete."
 
-Resposta do Modelo: "O gato dormiu no carpete."
+   - Resposta do Modelo: "O gato dormiu no carpete."
 
-Interpretação: Embora as palavras não sejam idênticas, o contexto e significado são muito similares (um gato realizando uma ação de repouso em um revestimento de piso). A perda é relativamente baixa.
+   - Interpretação: Embora as palavras não sejam idênticas, o contexto e significado são muito similares (um gato realizando uma ação de repouso em um revestimento de piso). A perda é relativamente baixa.
 
-Alta Perda (Ruim):
+2. Alta Perda (Ruim):
 
-Resposta Correta: "O gato sentou no tapete."
+   - Resposta Correta: "O gato sentou no tapete."
 
-Resposta do Modelo: "O avião voou à meia-noite."
+   - Resposta do Modelo: "O avião voou à meia-noite."
 
-Interpretação: A saída é completamente irrelevante e sem relação com a resposta correta. A perda é muito alta.
+   - Interpretação: A saída é completamente irrelevante e sem relação com a resposta correta. A perda é muito alta.
 
-Escala da Perda:
+**Escala da Perda:**
 
-Perda = 0: Saída perfeita (praticamente impossível).
+- Perda = 0: Saída perfeita (praticamente impossível).
 
-Perda Alta: Saídas aleatórias ou muito incorretas.
+- Perda Alta: Saídas aleatórias ou muito incorretas.
 
-Tendência Ideal: A perda deve diminuir durante o treinamento, indicando que o modelo está aprendendo.
+- Tendência Ideal: A perda deve diminuir durante o treinamento, indicando que o modelo está aprendendo.
 
 ## Resumo das Métricas de Avaliação
 
@@ -937,25 +937,25 @@ A segurança e a privacidade das cargas de trabalho dos clientes são um princí
 
 A base da segurança é o isolamento da infraestrutura subjacente.
 
-Clusters de IA Dedicados: As GPUs alocadas para as tarefas de um cliente são isoladas fisicamente das GPUs de outros clientes.
+- Clusters de IA Dedicados: As GPUs alocadas para as tarefas de um cliente são isoladas fisicamente das GPUs de outros clientes.
 
-Rede Dedicada: Essas GPUs operam dentro de uma rede RDMA (Remote Direct Memory Access) dedicada, também isolada. Isso garante alto desempenho e segurança de rede.
+- Rede Dedicada: Essas GPUs operam dentro de uma rede RDMA (Remote Direct Memory Access) dedicada, também isolada. Isso garante alto desempenho e segurança de rede.
 
-Conclusão: Cada cliente recebe um ambiente de computação single-tenant (locatário único), assegurando que seus recursos não sejam compartilhados.
+- Conclusão: Cada cliente recebe um ambiente de computação single-tenant (locatário único), assegurando que seus recursos não sejam compartilhados.
 
 ## 2. Isolamento Lógico de Dados e Modelos
 
 O isolamento vai além do hardware, estendendo-se aos dados e modelos.
 
-Confinamento no Cluster: Um cluster de IA dedicado lida apenas com os modelos (base e personalizados) de um único cliente.
+- Confinamento no Cluster: Um cluster de IA dedicado lida apenas com os modelos (base e personalizados) de um único cliente.
 
-Isolamento de Acesso: O acesso aos dados e modelos é restrito ao tenancy (conta) do cliente. Um cliente não pode visualizar, acessar ou interferir nos modelos ou dados de outro cliente.
+- Isolamento de Acesso: O acesso aos dados e modelos é restrito ao tenancy (conta) do cliente. Um cliente não pode visualizar, acessar ou interferir nos modelos ou dados de outro cliente.
 
-Exemplo Ilustrativo:
+- Exemplo Ilustrativo:
 
-O Cliente 1 tem seu cluster com seus modelos personalizados. Sua aplicação só pode acessar esses modelos.
+   - O Cliente 1 tem seu cluster com seus modelos personalizados. Sua aplicação só pode acessar esses modelos.
 
-O Cliente 2 tem um cluster totalmente separado. A aplicação do Cliente 2 não tem como acessar os modelos do Cliente 1, e vice-versa.
+   - O Cliente 2 tem um cluster totalmente separado. A aplicação do Cliente 2 não tem como acessar os modelos do Cliente 1, e vice-versa.
 
 Este design garante isolamento completo de modelos e dados, criando um limite de segurança claro entre diferentes clientes.
 
@@ -965,25 +965,25 @@ O serviço Generative AI se integra e aproveita os robustos serviços de seguran
 
 ### A. Identity and Access Management (IAM)
 
-Função: Gerencia autenticação e autorização.
+- **Função:** Gerencia autenticação e autorização.
 
-Como é usado: Permite controlar quem (usuários, aplicações) tem acesso ao serviço e o que podem fazer.
+- **Como é usado:** Permite controlar quem (usuários, aplicações) tem acesso ao serviço e o que podem fazer.
 
-Exemplo: É possível criar políticas para que a "Aplicação X" tenha permissão para usar apenas o "Modelo Personalizado Y", enquanto a "Aplicação Z" só pode acessar o modelo base.
+- **Exemplo:** É possível criar políticas para que a "Aplicação X" tenha permissão para usar apenas o "Modelo Personalizado Y", enquanto a "Aplicação Z" só pode acessar o modelo base.
 
 ### B. Key Management (KMS)
 
-Função: Armazena e gerencia chaves de criptografia de forma segura.
+- **Função:** Armazena e gerencia chaves de criptografia de forma segura.
 
-Como é usado: As chaves dos modelos base são armazenadas e gerenciadas de forma segura pelo KMS.
+- **Como é usado:** As chaves dos modelos base são armazenadas e gerenciadas de forma segura pelo KMS.
 
 ### C. Object Storage
 
-Função: Serviço de armazenamento de objetos durável e seguro.
+- Função: Serviço de armazenamento de objetos durável e seguro.
 
-Como é usado: Os pesos dos modelos personalizados (resultado do fine-tuning) são armazenados no Object Storage.
+- Como é usado: Os pesos dos modelos personalizados (resultado do fine-tuning) são armazenados no Object Storage.
 
-Segurança Integrada: Por padrão, todos os dados no Object Storage são criptografados, e as chaves de criptografia podem ser gerenciadas pelo serviço KMS.
+- Segurança Integrada: Por padrão, todos os dados no Object Storage são criptografados, e as chaves de criptografia podem ser gerenciadas pelo serviço KMS.
 
 ## Resumo da Arquitetura de Segurança
 
