@@ -63,6 +63,36 @@ Os modelos codificadores são projetados para uma tarefa principal: codificar te
 
 Um embedding é a conversão de uma sequência de palavras em uma representação numérica (um vetor ou uma sequência de vetores). O objetivo é que essa representação capture a semântica ou o significado do texto.
 
+### Funcionamento Prático: O Exemplo BERT
+
+Imagine a frase: "Eles me enviaram um".\
+Em um modelo como o BERT:
+
+- A frase é fornecida como entrada.
+
+- O codificador produz uma representação vetorial para cada palavra.
+
+- Além disso, gera um vetor que representa a sentença inteira.
+
+## Aplicações dos Codificadores
+
+Esses vetores de saída são projetados para serem usados por outros modelos em tarefas como:
+
+- Classificação de texto (ex.: análise de sentimentos)
+
+- Regressão
+
+- Busca Semântica / Vector Search: Uma aplicação extremamente poderosa. Consiste em:
+
+   - Codificar todos os documentos de um banco de dados e armazenar seus embeddings em um índice.
+
+   - Quando uma nova consulta (texto) é recebida, ela também é codificada.
+
+   - O sistema então compara a similaridade do embedding da consulta com os embeddings de todos os documentos.
+
+   - Os documentos mais similares (em significado) são retornados.
+
+
 
 
 
