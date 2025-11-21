@@ -87,5 +87,71 @@ OCI Generative AI | Fornece os modelos de LLM e Embedding. | Oferece os modelos
 
 Ao combinar o OCI Generative AI com o LangChain e o Oracle Database 23ai, você pode construir aplicações de IA poderosas, contextuais e fundamentadas em dados corporativos, de maneira eficiente e segura.
 
+# Geração Aumentada por Recuperação (RAG)
+
+## 1. O Problema que o RAG Resolve
+
+Os modelos de linguagem tradicionais geram respostas com base apenas nos dados com os quais foram treinados. Isso apresenta duas limitações principais:
+
+- Desatualização: O conhecimento do modelo pode ficar obsoleto após sua data de treinamento.
+
+- Falta de Contexto Específico: O modelo não tem acesso a informações internas, privadas ou específicas de uma organização (ex.: manuais, políticas, bases de conhecimento).
+
+## 2. O que é RAG?
+
+A Geração Aumentada por Recuperação (RAG) é uma arquitetura que supera essas limitações. Ela recupera informações atualizadas e específicas de fontes externas (como bancos de dados ou documentos) e as fornece ao LLM junto com a pergunta do usuário.
+
+Dessa forma, o LLM recebe um contexto muito mais rico e relevante para gerar uma resposta precisa e fundamentada.
+
+## 3. Benefícios do RAG
+
+- Reduz Alucinações e Vieses: Ao puxar informações de fontes externas variadas e confiáveis, o RAG pode mitigar erros e vieses presentes nos dados de treinamento original do modelo.
+
+- Supera Limites de Contexto: Em vez de alimentar o LLM com documentos inteiros (que podem exceder o limite de tokens), o RAG envia apenas os trechos mais relevantes (Top K).
+
+- Expande a Capacidade do Modelo: Permite que o LLM responda a perguntas sobre tópicos muito específicos ou recentes sem a necessidade de um retreinamento massivo e caro.
+
+## 4. O Pipeline do RAG: Um Processo em 3 Fases
+
+O funcionamento do RAG pode ser dividido em três fases principais: Ingestão, Recuperação e Geração.
+
+### Fase 1: Ingestão (Preparação do Conhecimento)
+
+Esta fase é offline e prepara a base de conhecimento para consultas futuras.
+
+- Carregamento de Documentos: Os documentos originais (ex.: manuais PDF, artigos, páginas web) são carregados no sistema.
+
+- Fragmentação (Chunking): Os documentos são divididos em pedaços menores (chunks). Isso é crucial para isolar seções relevantes de texto e facilitar a busca precisa.
+
+- Criação de Embeddings: Cada chunk de texto é convertido em um vetor numérico chamado embedding. Esse vetor captura o significado semântico do texto.
+
+- Indexação: Os embeddings são armazenados e organizados em um banco de dados vetorial. Esse índice permite buscas rápidas e eficientes por similaridade.
+
+### Fase 2: Recuperação (Busca pelo Contexto Relevante)
+
+Esta fase é acionada quando um usuário faz uma pergunta.
+
+- Consulta do Usuário: O usuário faz uma pergunta.
+
+- Conversão da Consulta: A pergunta é convertida em um embedding usando o mesmo modelo da Fase 1.
+
+- Busca por Similaridade: O sistema busca no banco de dados vetorial pelos chunks cujos embeddings são mais similares ao embedding da pergunta.
+
+- Seleção do Top K: O sistema seleciona um número pré-definido (K) dos chunks mais relevantes encontrados na busca.
+
+Fase 3: Geração (Criação da Resposta Fundamentada)
+
+Esta fase combina a pergunta do usuário com o contexto recuperado para gerar a resposta final.
+
+- Montagem do Prompt: Os chunks mais relevantes (Top K) recuperados são inseridos em um prompt que também contém a pergunta original do usuário.
+
+- Geração pela LLM: Este prompt enriquecido com contexto é enviado para o Modelo de Linguagem (LLM).
+
+- Resposta Contextualizada: O LLM gera uma resposta coerente e relevante, fundamentada nas informações específicas que lhe foram fornecidas. A resposta final é então entregue ao usuário.
+
+## Conclusão
+
+A arquitetura RAG é extremamente eficaz para cenários em que os modelos generativos precisam ser suplementados com informações específicas, atualizadas ou privadas que não estão contidas em seus dados de treinamento originais. Ela transforma um LLM genérico em um especialista bem-informado sobre o seu domínio específico.
+
 
 
