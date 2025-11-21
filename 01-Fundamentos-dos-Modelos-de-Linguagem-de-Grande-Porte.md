@@ -377,6 +377,67 @@ Geração de Texto (Inferência) | Pequeno (ex.: 7B parâmetros) | Baixo. Reali
 Observação: Um estudo interessante, chamado "Cramming", explora até onde é possível treinar um modelo competitivo usando apenas uma GPU por 24 horas, mostrando que há espaço para otimizações.
 
 
+# Alucinação
+
+### Introdução: O que é Alucinação?
+
+No contexto dos LLMs, a alucinação refere-se ao texto gerado pelo modelo que não é fundamentado em nenhum dado ao qual o modelo foi exposto. Isso significa que a informação produzida não é apoiada nem pelos dados de treinamento nem pelas informações fornecidas diretamente na entrada (prompt).
+
+Frequentemente, declarações que são nonsense ou factualmente incorretas também se enquadram nessa definição. A alucinação é um dos maiores desafios para a implantação segura e confiável desses modelos.
+
+## 1. Características e Exemplos de Alucinação
+
+### Exemplo de Alucinação Factual
+
+Considere a seguinte afirmação gerada por um modelo:
+
+"Nos Estados Unidos, as pessoas adotaram gradualmente a prática de dirigir do lado esquerdo da estrada."
+
+Esta declaração é claramente falsa e, portanto, é um exemplo clássico de alucinação. Um detalhe importante é que o texto é fluente e começa de forma plausível, o que pode enganar o leitor.
+
+### O Problema das Alucinações Sutis
+
+Ao contrário do exemplo óbvio acima, muitas alucinações são difíceis de detectar. O modelo pode cometer um erro sutil, como:
+
+"Barack Obama foi o primeiro presidente dos Estados Unidos."
+
+Aqui, apenas um adjetivo ("primeiro") incorreto é suficiente para criar uma informação falsa. Esse tipo de erro é especialmente perigoso quando o tópico é desconhecido para o usuário, que não tem como verificar facilmente a veracidade da informação.
+
+## 2. A Natureza Fundamental do Problema
+
+A alucinação não é um bug simples, mas uma característica inerente à forma como os LLMs funcionam.
+
+- Metáfora do Camaleão: Como observou o professor Samir Singh, os LLMs agem como camaleões. Seu objetivo principal é gerar texto que se misture com o texto humano, soe fluente e plausível. A veracidade factual é uma preocupação secundária.
+
+- Tudo é Alucinação?: Há quem argumente que todo texto gerado por um LLM é, em certo sentido, uma alucinação. As vezes, essa alucinação coincide acidentalmente com a verdade, mas outras vezes, não. Isso torna a saída dos modelos imprevisível – pode ser precisa e fluente, mas também pode conter erros factuais, blatantes ou sutis.
+
+Conclusão Chave: Atualmente, não existe um método conhecido para eliminar a alucinação com 100% de certeza.
+
+## 3. Estratégias para Mitigar e Identificar Alucinações
+
+Apesar de não haver uma solução definitiva, a comunidade de pesquisa e desenvolvimento tem criado práticas e técnicas para reduzir o problema.
+
+### A. Sistemas de Recuperação Aumentada (RAG)
+
+Evidências mostram que sistemas que combinam um LLM com um banco de dados externo (Retrieval-Augmented Generation) tendem a alucinar menos. Nesta arquitetura, o modelo "busca" informações relevantes de uma fonte confiável antes de gerar uma resposta, fundamentando sua produção.
+
+### B. Medição da Fundamentação (Groundedness)
+
+Uma linha de pesquisa crescente desenvolve métodos para medir o quanto uma saída gerada é fundamentada. A técnica comum envolve:
+
+- Pegar uma frase gerada pelo LLM (a "hipótese").
+
+- Compará-la com um documento de apoio (a "premissa").
+
+- Usar um modelo especializado em Inferência em Linguagem Natural (NLI) para determinar se a premissa apoia (entail), contradiz ou é neutra em relação à hipótese.
+
+Modelos como o TRUE já realizam essa tarefa, embora tendam a ser conservadores.
+
+### C. Citação e Atribuição de Fontes
+
+Há um esforço significativo para desenvolver LLMs que, ao responderem a uma pergunta, também citem as fontes que utilizaram para chegar àquela resposta. Isso permite que o usuário verifique a credibilidade da informação fornecida.
+
+
 
 
 
