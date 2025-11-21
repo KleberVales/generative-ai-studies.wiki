@@ -55,6 +55,14 @@ Nesta lição, exploraremos as principais arquiteturas que formam a base dos Mod
 
 Ambas são construídas sobre um bloco fundamental chamado Transformer, uma arquitetura revolucionária apresentada no artigo "Attention Is All You Need" (2017), que transformou o processamento de linguagem natural e o aprendizado de máquina.
 
+## Codificadores (Encoders) e a Criação de Embeddings
+
+Os modelos codificadores são projetados para uma tarefa principal: codificar texto, ou seja, produzir embeddings.
+
+### O que é um Embedding?
+
+Um embedding é a conversão de uma sequência de palavras em uma representação numérica (um vetor ou uma sequência de vetores). O objetivo é que essa representação capture a semântica ou o significado do texto.
+
 
 
 
