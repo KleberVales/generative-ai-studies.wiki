@@ -628,111 +628,117 @@ Conclusão: Essas três técnicas são complementares e aditivas. Um projeto rob
 
 ## 1. Conceitos Fundamentais
 
-Fine-Tuning (Ajuste Fino): É o processo de pegar um modelo base pré-treinado e fornecer treinamento adicional usando um conjunto de dados personalizados. O resultado é um Modelo Personalizado (Custom Model).
+- Fine-Tuning (Ajuste Fino): É o processo de pegar um modelo base pré-treinado e fornecer treinamento adicional usando um conjunto de dados personalizados. O resultado é um Modelo Personalizado (Custom Model).
 
-Inferência: No contexto de LLMs, refere-se ao processo onde o modelo recebe um novo texto de entrada e gera texto de saída com base no que aprendeu durante o treinamento e o fine-tuning. O ponto de acesso para isso é chamado de Endpoint de Modelo.
+- Inferência: No contexto de LLMs, refere-se ao processo onde o modelo recebe um novo texto de entrada e gera texto de saída com base no que aprendeu durante o treinamento e o fine-tuning. O ponto de acesso para isso é chamado de Endpoint de Modelo.
 
 ## 2. Fluxo de Trabalho no OCI Generative AI
 
-A. Fluxo do Fine-Tuning (Criação de Modelo Personalizado)
-Criar um Cluster de IA Dedicado do tipo "Fine-Tuning Cluster".
+### A. Fluxo do Fine-Tuning (Criação de Modelo Personalizado)
 
-Preparar os Dados de Treinamento (conjunto de dados anotados com pares de entrada/saída).
+- Criar um Cluster de IA Dedicado do tipo "Fine-Tuning Cluster".
 
-Iniciar o Processo de Fine-Tuning no cluster.
+- Preparar os Dados de Treinamento (conjunto de dados anotados com pares de entrada/saída).
 
-Obter o Modelo Personalizado gerado pelo processo.
+- Iniciar o Processo de Fine-Tuning no cluster.
 
-B. Fluxo da Inferência (Hospedagem e Uso do Modelo)
-Criar um Cluster de IA Dedicado do tipo "Hosting Cluster" (Cluster de Hospedagem).
+- Obter o Modelo Personalizado gerado pelo processo.
 
-Criar um Endpoint de Modelo neste cluster.
+### B. Fluxo da Inferência (Hospedagem e Uso do Modelo)
 
-Servir Tráfego: Enviar solicitações para o endpoint e receber respostas do modelo.
+- Criar um Cluster de IA Dedicado do tipo "Hosting Cluster" (Cluster de Hospedagem).
+
+- Criar um Endpoint de Modelo neste cluster.
+
+- Servir Tráfego: Enviar solicitações para o endpoint e receber respostas do modelo.
 
 ## 3. Clusters de IA Dedicados
 
 Os clusters são o coração do serviço para fine-tuning e inferência.
 
-Conceito: Implantação de GPU de locatário único (single-tenant). As GPUs no cluster hospedam apenas os seus modelos, não sendo compartilhadas com outros clientes.
+- Conceito: Implantação de GPU de locatário único (single-tenant). As GPUs no cluster hospedam apenas os seus modelos, não sendo compartilhadas com outros clientes.
 
-Vantagens:
+- Vantagens:
 
-Desempenho Consistente: A vazão (throughput) do modelo é previsível.
+   - Desempenho Consistente: A vazão (throughput) do modelo é previsível.
 
-Facilidade de Dimensionamento: É mais fácil determinar o tamanho do cluster necessário.
+   - Facilidade de Dimensionamento: É mais fácil determinar o tamanho do cluster necessário.
 
-Tipos de Cluster:
+- Tipos de Cluster:
 
-Fine-Tuning Cluster: Usado exclusivamente para treinar modelos personalizados.
+   - Fine-Tuning Cluster: Usado exclusivamente para treinar modelos personalizados.
 
-Hosting Cluster: Usado exclusivamente para hospedar os endpoints de modelo e realizar inferência.
+   - Hosting Cluster: Usado exclusivamente para hospedar os endpoints de modelo e realizar inferência.
 
 ## 4. O Fine-Tuning T-Few: Eficiente e Econômico
 
 O OCI Generative AI suporta duas técnicas de fine-tuning:
 
-A. Fine-Tuning Tradicional (Vanilla)
-Atualiza os pesos de todas (ou da maioria) das camadas do modelo base.
+### A. Fine-Tuning Tradicional (Vanilla)
 
-Desvantagens: Requer mais tempo de treinamento e tem custo de serviço mais alto.
+- Atualiza os pesos de todas (ou da maioria) das camadas do modelo base.
 
-B. Fine-Tuning T-Few (Recomendado)
+- Desvantagens: Requer mais tempo de treinamento e tem custo de serviço mais alto.
+
+### B. Fine-Tuning T-Few (Recomendado)
+
 Esta é uma técnica de Few-Shot Parameter Efficient Fine-Tuning (PEFT), muito mais eficiente.
 
-Como Funciona:
+- Como Funciona:
 
-Camadas Adicionais: Insere novas camadas no modelo base. Essas camadas representam apenas ~0,01% do tamanho total do modelo original.
+   - Camadas Adicionais: Insere novas camadas no modelo base. Essas camadas representam apenas ~0,01% do tamanho total do modelo original.
 
-Atualização Seletiva: Durante o fine-tuning, apenas os pesos dessas novas camadas T-Few são atualizados. Os pesos originais do modelo base permanecem praticamente intactos.
+   - Atualização Seletiva: Durante o fine-tuning, apenas os pesos dessas novas camadas T-Few são atualizados. Os pesos originais do modelo base permanecem praticamente intactos.
 
-Vantagens:
+- Vantagens:
 
-Redução drástica no tempo de treinamento.
+   - Redução drástica no tempo de treinamento.
 
-Redução significativa do custo comparado ao método Vanilla.
+   - Redução significativa do custo comparado ao método Vanilla.
 
-Mantém a qualidade e a capacidade do modelo, adaptando-o à nova tarefa.
+   - Mantém a qualidade e a capacidade do modelo, adaptando-o à nova tarefa.
 
-Processo Simplificado do T-Few:
+**Processo Simplificado do T-Few:**
 
-Parte dos pesos do modelo base e de um conjunto de dados anotado.
+- Parte dos pesos do modelo base e de um conjunto de dados anotado.
 
-Gera um conjunto suplementar de pesos (as camadas T-Few, ~0,01% do modelo).
+- Gera um conjunto suplementar de pesos (as camadas T-Few, ~0,01% do modelo).
 
-Propaga e ajusta apenas esses pesos T-Few durante o treinamento, sem alterar massivamente o modelo original.
+- Propaga e ajusta apenas esses pesos T-Few durante o treinamento, sem alterar massivamente o modelo original.
 
 ## 5. Eficiência na Inferência com Modelos T-Few
 
 A inferência é computacionalmente cara. A arquitetura T-Few traz uma grande vantagem também nesta etapa.
 
-O Problema: Memória de GPU Limitada
-GPUs têm memória finita.
+### O Problema: Memória de GPU Limitada
 
-Trocar entre modelos diferentes geralmente exige recarregar todo o modelo na memória, causando alta sobrecarga (overhead) e latência.
+- GPUs têm memória finita.
 
-A Solução: Compartilhamento de Parâmetros
+- Trocar entre modelos diferentes geralmente exige recarregar todo o modelo na memória, causando alta sobrecarga (overhead) e latência.
+
+### A Solução: Compartilhamento de Parâmetros
+
 Em um Hosting Cluster do OCI:
 
-É possível hospedar 1 endpoint do modelo base + até n endpoints de modelos personalizados (fine-tuned) concorrentemente no mesmo cluster.
+- É possível hospedar 1 endpoint do modelo base + até n endpoints de modelos personalizados (fine-tuned) concorrentemente no mesmo cluster.
 
-Como os modelos personalizados T-Few compartilham ~99,99% dos pesos com o modelo base, a arquitetura permite o compartilhamento de parâmetros.
+- Como os modelos personalizados T-Few compartilham ~99,99% dos pesos com o modelo base, a arquitetura permite o compartilhamento de parâmetros.
 
-Benefício: As partes comuns dos modelos são carregadas na memória da GPU uma única vez e compartilhadas entre todas as instâncias.
+- Benefício: As partes comuns dos modelos são carregadas na memória da GPU uma única vez e compartilhadas entre todas as instâncias.
 
-Resultado:
+- Resultado:
 
-Redução massiva no uso de memória GPU.
+   - Redução massiva no uso de memória GPU.
 
-Sobrecarga mínima ao alternar entre solicitações para diferentes modelos derivados do mesmo base.
+   - Sobrecarga mínima ao alternar entre solicitações para diferentes modelos derivados do mesmo base.
 
-Custo de inferência significativamente menor, pois você consegue servir mais modelos com menos recursos.
+   - Custo de inferência significativamente menor, pois você consegue servir mais modelos com menos recursos.
 
-Recursos Adicionais:
+**Recursos Adicionais:**
 
 Os endpoints podem ser desativados e reativados conforme a necessidade, permitindo um gerenciamento flexível de custos.
 
-Resumo das Vantagens do T-Few no OCI
+## Resumo das Vantagens do T-Few no OCI
 
 
 Estágio | Vantagem
