@@ -488,12 +488,80 @@ for doc in resultado["source_documents"]:
 
    - Retorna a resposta final e, se solicitado (return_source_documents=True), os documentos que fundamentaram a resposta, permitindo auditoria e aumentando a transparência.
 
+## RAG em Chatbots: Adicionando Memória de Conversação
+
+### O Cenário: Chatbots Conversacionais
+
+Um caso de uso muito comum para a arquitetura RAG é a criação de chatbots. Diferente de uma pergunta única, um chat é uma série de perguntas e respostas onde o contexto da conversa evolui.
+
+- Fluxo Típico:
+
+   - O usuário faz uma pergunta.
+
+   - O LLM fornece uma resposta.
+
+   - O usuário faz uma pergunta de acompanhamento que se relaciona com a anterior.
+
+### O Desafio: Perguntas Contextuais
+
+Muitas perguntas em uma conversa são contextuais e fazem referência a informações trocadas anteriormente.
+
+**Exemplo Prático:**
+
+- Pergunta 1: "Conte-me sobre Las Vegas."
+
+- Pergunta 2: "Qual é a temperatura típica lá ao longo do ano?"
+
+Sem o histórico, a segunda pergunta ("lá") é vaga. Com o histórico, fica claro que "lá" se refere a "Las Vegas".
+
+### A Solução: Memória de Conversação (Memory)
+
+Para resolver isso, os sistemas de chatbot utilizam o conceito de Memória.
+
+- O que é: A memória é um componente que armazena o histórico da conversa (as perguntas feitas e as respostas dadas).
+
+- Como Funciona:
+
+   - Toda vez que uma nova pergunta é feita e uma resposta é gerada, o par (pergunta, resposta) é adicionado à memória.
+
+   - Quando uma nova pergunta chega, o sistema RAG não busca apenas por documentos relevantes. Ele também recupera o histórico da conversa da memória.
+
+   - Tanto os documentos recuperados (via RAG) quanto o histórico de conversa são enviados como contexto para o LLM.
+
+- Resultado: O LLM pode gerar uma resposta que é precisa (devido aos documentos recuperados) e contextualmente relevante para o fluxo da conversa (devido ao histórico).
+
+### Frameworks de Apoio
+
+Frameworks como o LangChain simplificam muito essa implementação, fornecendo uma variedade de classes de Memória e Cadeias (Chains) pré-construídas. Essas classes abstraem a complexidade de gerenciar o estado da conversa, permitindo que os desenvolvedores se concentrem na lógica de negócio do chatbot.
 
 
+## Resumo do Fluxo de um Chatbot com RAG e Memória
 
+- Primeira Pergunta:
 
+   - O usuário pergunta "P1".
 
+   - O RAG recupera documentos relevantes para "P1".
 
+   - O LLM gera a resposta "R1" com base nesses documentos.
+
+   - O par ("P1", "R1") é salvo na memória.
+
+- Pergunta de Acompanhamento:
+
+   - O usuário pergunta "P2" (que faz referência a "P1" ou "R1").
+
+   - O RAG recupera documentos relevantes para "P2".
+
+   - O sistema recupera o histórico da memória (P1/R1).
+
+   - O LLM recebe: "P2" + Documentos Recuperados + Histórico da Conversa.
+
+   - O LLM gera a resposta "R2", que é contextualmente precisa.
+
+   - O par ("P2", "R2") é adicionado à memória, e o ciclo se repete.
+
+Dessa forma, o RAG, quando combinado com um sistema de memória, transforma um modelo de linguagem estático em um assistente conversacional inteligente e com memória, capaz de manter diálogos coerentes e longos.
 
 
 
