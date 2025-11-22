@@ -349,6 +349,149 @@ vector_store = OracleVS.from_documents(
 
 Após a execução desse código, sua base de conhecimento estará vetorizada e armazenada no Oracle 23ai, pronta para ser consultada de forma semântica na fase de recuperação (Retrieval) do RAG.
 
+# Retrivial e Generation
+
+Após preparar a base de conhecimento (ingestão), chegamos à fase central do RAG: a recuperação dos dados mais relevantes para responder à pergunta do usuário.
+
+## 1. O Processo de Recuperação
+
+Quando um usuário faz uma pergunta, o sistema segue estes passos para encontrar o contexto mais relevante:
+
+- Codificação da Consulta: A pergunta do usuário é convertida em um embedding usando o mesmo modelo que foi usado para codificar os chunks dos documentos. Isso coloca a pergunta no mesmo "espaço semântico" que a base de conhecimento.
+
+- Busca Vetorial: O embedding da pergunta é usado para realizar uma busca de similaridade no banco de dados vetorial onde os chunks estão armazenados.
+
+- Seleção do Top K: A busca retorna os K chunks mais similares à consulta (ex.: os 3 mais relevantes). O objetivo é fornecer contexto sucinto e direto ao LLM, sem sobrecarregá-lo com informação irrelevante.
+
+## 2. Como a Busca por Similaridade Funciona
+
+A busca vetorial encontra itens similares comparando os embeddings usando medidas matemáticas de distância ou similaridade.
+
+**Métricas de Similaridade Principais:**
+
+Métrica | O que Mede? | Característica
+-- | -- | --
+Produto Escalar (Dot Product) | A magnitude da projeção de um vetor sobre o outro. | Considera tanto o ângulo quanto a magnitude (tamanho) dos vetores.
+Similaridade do Cosseno (Cosine) | Apenas o ângulo entre os vetores. | Ignora a magnitude, focando apenas na direção. É muito comum em PLN.
+
+**Interpretação no Contexto de PLN:**
+
+- Ângulo Pequeno: Significa que os significados (semântica) são muito próximos.
+
+- Magnitude Alta: Pode indicar um conteúdo semanticamente mais rico ou complexo.
+
+## 3. A Importância dos Índices para Escala
+
+Comparar a consulta com cada um dos chunks armazenados (busca linear) é inviável quando se tem milhões de vetores. Para isso, usamos índices vetoriais.
+
+- Função do Índice: São estruturas de dados especializadas que organizam os embeddings para permitir buscas de similaridade extremamente rápidas e eficientes, mesmo em grandes volumes.
+
+- Técnicas Utilizadas: Os índices usam técnicas como agrupamento (clustering), particionamento e grafos de vizinhos para reduzir drasticamente o espaço de busca.
+
+**Tipos Comuns de Índices:**
+
+- HNSW (Hierarchical Navigable Small World):
+
+   - Um grafo de vizinhos mantido em memória.
+
+   - Muito eficiente e preciso para buscas de similaridade aproximada.
+
+- IVF (Inverted File Flat):
+
+   - Baseado em particionamento.
+
+   - Agrupa embeddings similares em "cestas" (clusters). A busca primeiro identifica a cestas mais promissoras e depois procura dentro delas, tornando o processo muito mais rápido.
+
+## 4. Geração da Resposta Final
+
+Uma vez recuperados os K chunks mais relevantes:
+
+- Eles são inseridos em um prompt junto com a pergunta original do usuário.
+
+- Este prompt contextualizado é enviado ao LLM.
+
+- O LLM, agora com acesso a informações específicas e fundamentadas, gera uma resposta precisa e contextualizada.
+
+## 5. Exemplo de Código para a Fase de Recuperação
+
+O trecho de código abaixo (em Python, usando LangChain) ilustra como orquestrar toda a fase de recuperação e geração.
+
+python
+
+```py
+
+# 1. IMPORTAR BIBLIOTECAS NECESSÁRIAS
+from langchain.chains import RetrievalQA
+from langchain_community.chat_models import ChatOCIGenAI
+from langchain_community.vectorstores import OracleVS
+
+# 2. CONFIGURAR O BANCO VETORIAL (Já populado anteriormente)
+vector_store = OracleVS(
+    embedding_model=embedding_model,      # O mesmo modelo de embedding usado antes
+    db_connection=db_connection,          # Conexão com o Oracle 23ai
+    table_name="MINHA_TABELA_VETORIAL",   # Tabela onde os chunks estão armazenados
+    distance_strategy="COSINE"            # Estratégia de similaridade (Cosseno)
+)
+
+# 3. CRIAR O "RECUPERADOR" (Retriever)
+# Configura o mecanismo de busca para retornar os 3 chunks mais similares
+retriever = vector_store.as_retriever(
+    search_type="similarity",
+    search_kwargs={"k": 3}
+)
+
+# 4. INICIALIZAR O MODELO DE LLM (Chat)
+llm = ChatOCIGenAI(
+    model_id="cohere.command-r-plus",  # Modelo de chat a ser usado
+    service_endpoint="https://inference.generativeai.us-chicago-1.oci.oraclecloud.com",
+    compartment_id="ocid1.compartment.oc1.....",
+)
+
+# 5. CRIAR A CADEIA (Chain) DE RECUPERAÇÃO E GERAÇÃO
+# Esta cadeia integra automaticamente o retriever e o LLM.
+qa_chain = RetrievalQA.from_chain_type(
+    llm=llm,
+    retriever=retriever,
+    return_source_documents=True  # Importante: Pede para retornar as fontes usadas
+)
+
+# 6. EXECUTAR A CONSULTA
+pergunta_do_usuario = "Qual é a política de reembolso para itens em promoção?"
+resultado = qa_chain.invoke({"query": pergunta_do_usuario})
+
+# Exibir a resposta gerada pelo LLM
+print("Resposta:", resultado["result"])
+
+# Opcional: Exibir os documentos fonte que foram usados como contexto
+print("\n--- Documentos Fonte Utilizados ---")
+for doc in resultado["source_documents"]:
+    print(f"Conteúdo: {doc.page_content}...")
+    print(f"Fonte: {doc.metadata.get('source', 'N/A')}")
+    print("---")
+
+```
+### Explicação do Código:
+
+- Retriever: O objeto retriever é configurado para realizar uma busca por similaridade (similarity) e retornar os 3 melhores resultados (k=3).
+
+- LLM de Chat: O ChatOCIGenAI é inicializado para ser o modelo que gerará a resposta final.
+
+- Cadeia RetrievalQA: Esta classe é uma "cola" poderosa. Ela automaticamente:
+
+   - Pega a pergunta do usuário.
+
+   - Passa para o retriever para buscar os chunks relevantes.
+
+   - Monta um prompt com a pergunta e o contexto recuperado.
+
+   - Envia o prompt para o llm.
+
+   - Retorna a resposta final e, se solicitado (return_source_documents=True), os documentos que fundamentaram a resposta, permitindo auditoria e aumentando a transparência.
+
+
+
+
+
 
 
 
